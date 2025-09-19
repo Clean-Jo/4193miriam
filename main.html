@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="kr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Star War System</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #fff;
+        }
+        
+        /* 별과 물 파장 효과 */
+        .water-ripple {
+            position: absolute;
+            border: 3.55px solid rgba(0, 50, 200, 0.8);
+            border-radius: 50%;
+            animation: ripple 3s linear infinite;
+            pointer-events: none;
+            z-index: 5;
+        }
+        
+        @keyframes ripple {
+            0% {
+                width: 0;
+                height: 0;
+                opacity: 1;
+            }
+            100% {
+                width: 200px;
+                height: 200px;
+                opacity: 0;
+            }
+        }
+        
+        #main-frame {
+            width: 900px;
+            height: 900px;
+            margin: 0 auto;
+            border: 5px solid #000;
+            position: relative;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0; /* 크기 축소 방지 */
+            flex-grow: 0; /* 크기 확장 방지 */
+            min-width: 900px; /* 최소 너비 고정 */
+            max-width: 900px; /* 최대 너비 고정 */
+        }
+        #top-row {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 5px solid #000;
+            height: 80px;
+            min-height: 80px;
+            max-height: 80px;
+            background: #fff;
+            position: relative;
+            flex-shrink: 0; /* 크기 축소 방지 */
+            flex-grow: 0; /* 크기 확장 방지 */
+        }
+        .photo-cell {
+            flex: 1;
+            border-right: 2px solid #000;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .photo-cell:last-child {
+            border-right: none;
+        }
+        #index-box {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 70px;
+            height: 30px;
+            border: 2px solid #000;
+            background: #fff;
+            font-size: 0.9rem;
+            text-align: center;
+            line-height: 30px;
+        }
+        #main-image-area {
+            width: 100%;
+            height: 650px; /* 고정 높이 설정 */
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0; /* 크기 축소 방지 */
+            flex-grow: 0; /* 크기 확장 방지 */
+        }
+        #main-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* 이미지 비율 유지하면서 영역에 맞춤 */
+            object-position: center; /* 이미지 중앙 정렬 */
+        }
+        #bottom-row {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            border-top: 1px solid #f0e4e4;
+            height: 1px;
+            min-height: 2px;
+            background: #fff;
+            position: relative;
+            padding: 0;
+        }
+        .icon-cell {
+            flex: 1;
+            border-right: 2px solid #000;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            margin: 0;
+            padding: 0;
+        }
+        .icon-cell:last-child {
+            border-right: none;
+        }
+        #score-box {
+            position: relative;
+            right: 0;
+            top: 0;
+            width: 120px;
+            height: 100%;
+            border-left: 2px solid #000;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: bold;
+            margin: 0;
+            padding: 0;
+        }
+        #main-bottom-text {
+            width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            border: 2px solid #000;
+            border-radius: 16px;
+            font-size: 1.3rem;
+            text-align: center;
+            margin-top: 12px;
+            padding: 12px 0;
+            flex-shrink: 0; /* 크기 축소 방지 */
+            flex-grow: 0; /* 크기 확장 방지 */
+            min-width: 900px; /* 최소 너비 고정 */
+            max-width: 900px; /* 최대 너비 고정 */
+        }
+/* S1004 별 스타일 추가 */
+        .star.s1004 {
+            background-color: #f8f9fa; /* 완성된 느낌을 주는 파란 색상 */
+            box-shadow: 0 0 40px rgba(241, 243, 244, 0.8); /* 완성된 느낌을 주는 빛나는 효과 */
+        }
+        
+        /* 별 스타일 추가 */
+        .star {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, #ffd700 0%, #ffed4e 50%, #ffd700 100%);
+            border-radius: 50%;
+            animation: starGlow 2s ease-in-out infinite;
+            z-index: 20;
+        }
+        
+        /* 별 후광 효과 */
+        .star::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.6) 0%, rgba(255, 215, 0, 0.3) 50%, transparent 100%);
+            border-radius: 50%;
+            animation: haloGlow 2s ease-in-out infinite;
+        }
+        
+        /* 별 크기 축소 및 후광 애니메이션 */
+        @keyframes starGlow {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(0.7);
+                opacity: 0.8;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes haloGlow {
+            0% {
+                transform: scale(1);
+                opacity: 0.6;
+            }
+            50% {
+                transform: scale(0.5);
+                opacity: 0.3;
+            }
+            100% {
+                transform: scale(1.2);
+                opacity: 0.6;
+            }
+        }
+        
+        /* 별 옆 텍스트 스타일 */
+        .star-text {
+            position: absolute;
+            color: #333;
+            font-size: 1.6rem;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 4px 12px;
+            border-radius: 8px;
+            border: 2px solid #ccc;
+            z-index: 1001;
+            pointer-events: none;
+            transform: translate(10px, -50%);
+            white-space: nowrap;
+        }
+        
+        .blackhole-star {
+            position: absolute;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 60% 40%, #444 0%, #000 80%, #222 100%);
+            border: 4px solid #bbb;
+            box-shadow: 0 0 16px 8px #222, 0 0 32px 16px #000;
+            z-index: 1000;
+            transform: translate(-50%, -50%);
+            animation: blackhole-spin 2s linear infinite;
+        }
+        @keyframes blackhole-spin {
+            0% { box-shadow: 0 0 16px 8px #222, 0 0 32px 16px #000; }
+            100% { box-shadow: 0 0 32px 16px #222, 0 0 16px 8px #000; }
+        }
+
+        /* 생일 파티 꼬깔모자 스타일 */
+        .papi-hat {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            z-index: 4;
+            pointer-events: auto;
+            cursor: pointer;
+            transform: translate(-50%, -100%);
+            animation: birthday-bounce 1.5s ease-in-out infinite;
+        }
+
+        .papi-hat img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        @keyframes birthday-bounce {
+            0%, 100% { transform: translate(-50%, -100%) scale(1); }
+            50% { transform: translate(-50%, -105%) scale(1.05); }
+        }
+
+        /* 동사 ver1.png 스타일 */
+        .verb-icon {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            z-index: 4;
+            pointer-events: auto;
+            cursor: pointer;
+            transform: translate(-50%, -100%);
+            animation: verb-rotate 2s linear infinite;
+        }
+
+        .verb-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        @keyframes verb-rotate {
+            0% { transform: translate(-50%, -100%) rotate(0deg); }
+            100% { transform: translate(-50%, -100%) rotate(360deg); }
+        }
+
+        /* 전치사 preposition.png 스타일 */
+        .preposition-icon {
+            position: absolute;
+            width: 160px;
+            height: 160px;
+            z-index: 4;
+            pointer-events: auto;
+            cursor: pointer;
+            transform: translate(-50%, -100%);
+        }
+
+        .preposition-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* 아이콘 확대 스타일 */
+        .icon-enlarged {
+            transform: translate(-50%, -100%) scale(3) !important;
+            z-index: 1000 !important;
+            transition: transform 0.3s ease, z-index 0.3s ease;
+            animation: none !important; /* 확대 시 기존 애니메이션 중지 */
+        }
+
+        /* 하단 아이콘 확대 스타일 */
+        .bottom-icon-enlarged {
+            transform: scale(3) !important;
+            z-index: 1000 !important;
+            transition: transform 0.3s ease, z-index 0.3s ease;
+            position: relative !important;
+        }
+
+        /* 하단 아이콘들 클릭 가능하게 */
+        #icon-row img {
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        /* 사진 확대 스타일 */
+        .picture-enlarged {
+            transform: scale(2) !important;
+            z-index: 1000 !important;
+            transition: transform 0.3s ease, z-index 0.3s ease;
+            position: relative !important;
+        }
+
+        /* 사진들 클릭 가능하게 */
+        #picture-row img {
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+    </style>
+</head>
+<body>
+
+    
+    <div id="main-frame">
+        <div id="top-row">
+            <div id="score-box" style="position:relative; width:300px; height:40px; border-right:2px solid #000; background:#fff; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; font-size:1rem; font-weight:bold; margin:0; padding:0 0 0 10px;">
+                <div>point: 0, try:0</div>
+                <div>level:0, total: 0</div>
+            </div>
+            <div id="right-box" style="position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); width:200px; height:40px; border:2px solid #000; background:#fff; display:flex; align-items:center; justify-content:center; font-size:3rem; font-weight:bold; font-family:'Courier New', monospace; text-transform:uppercase; letter-spacing:2px; margin:0; padding:0; overflow:hidden; z-index:10;">
+                <div style="color:#666; text-shadow: 2px 2px 4px rgba(0,0,0,0.3), -1px -1px 2px rgba(255,255,255,0.8);">Miriam</div>
+            </div>
+            <div id="index-box" style="cursor:pointer;" onclick="addPoints()">Out</div>
+            <div id="username-display" style="position:absolute; right:0; top:35px; width:70px; height:20px; border:1px solid #000; background:#fff; font-size:0.8rem; text-align:center; line-height:20px; color:#333;"></div>
+        </div>
+        <div id="main-image-area" style="position:relative;">
+            <svg id="star-lines" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2;"></svg>
+                            <img id="main-image" src="assets/images/yellow.png" alt="메인 이미지" style="max-width:100%;max-height:100%;object-fit:contain;">
+            <!-- 별 포인트가 여기에 동적으로 추가됩니다 -->
+        </div>
+        <div id="bottom-row">
+            <div class="icon-cell"><img src="assets/yoso/go.png" alt="" style="width:48px;height:4.8px;"></div>
+            <div class="icon-cell"><img src="assets/yoso/to.png" alt="" style="width:48px;height:4.8px;"></div>
+            <div class="icon-cell"><img src="assets/yoso/school.png" alt="" style="width:48px;height:4.8px;"></div>
+            <div class="icon-cell"><img src="assets/yoso/do.png" alt="" style="width:48px;height:4.8px;"></div>
+            <div class="icon-cell"><img src="assets/yoso/walk.jpg" alt="" style="width:48px;height:4.8px;"></div>
+            <div class="icon-cell"><img src="assets/yoso/run.png" alt="" style="width:48px;height:4.8px;"></div>
+        </div>
+        <div id="icon-row" style="display:flex; justify-content:center; align-items:center; gap:8px; margin:10px 0; width:100%; height:138.24px;"></div>
+        <div id="picture-row" style="display:none; justify-content:center; gap:8px; margin:10px 0; height:156px; border:2px solid #000; background:#fff;"></div>
+        <div id="main-bottom-text">텍스트 .</div>
+    </div>
+    <div id="center-sentence" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); z-index:1000; font-size:2.5rem; font-weight:bold; color:#222; background:rgba(255,255,0,0.8); padding:40px 60px; border-radius:24px; text-align:center;"></div>
+    <script>
+        // 포인트 변수 (localStorage에서 복원)
+        let currentPoints = parseInt(localStorage.getItem('currentPoints')) || 0;
+        let currentTry = parseInt(localStorage.getItem('currentTry')) || 0;
+        let currentLevel = parseInt(localStorage.getItem('currentLevel')) || 0;
+        let currentTotal = parseInt(localStorage.getItem('currentTotal')) || 0;
+        
+        // level1-13 NEXT 버튼 클릭 횟수
+        let level1Count = parseInt(localStorage.getItem('level1Count')) || 0;
+        let level2Count = parseInt(localStorage.getItem('level2Count')) || 0;
+        let level3Count = parseInt(localStorage.getItem('level3Count')) || 0;
+        let level4Count = parseInt(localStorage.getItem('level4Count')) || 0;
+        let level5Count = parseInt(localStorage.getItem('level5Count')) || 0;
+        let level6Count = parseInt(localStorage.getItem('level6Count')) || 0;
+        let level7Count = parseInt(localStorage.getItem('level7Count')) || 0;
+        let level8Count = parseInt(localStorage.getItem('level8Count')) || 0;
+        let level9Count = parseInt(localStorage.getItem('level9Count')) || 0;
+        let level10Count = parseInt(localStorage.getItem('level10Count')) || 0;
+        let level11Count = parseInt(localStorage.getItem('level11Count')) || 0;
+        let level12Count = parseInt(localStorage.getItem('level12Count')) || 0;
+        let level13Count = parseInt(localStorage.getItem('level13Count')) || 0;
+        
+        // 사용자명 표시 함수
+        function displayUsername() {
+            const username = localStorage.getItem('studentName') || '사용자';
+            const currentId = getCurrentIdFromUrl();
+            const usernameDisplay = document.getElementById('username-display');
+            if (usernameDisplay) {
+                if (currentId) {
+                    // data_1_1_index_002 형태에서 Index_002만 추출
+                    const match = currentId.match(/.*?index_(\d+)/);
+                    if (match) {
+                        usernameDisplay.textContent = `${username} Index_${match[1]}`;
+                    } else {
+                        usernameDisplay.textContent = `${username} (${currentId})`;
+                    }
+                } else {
+                    usernameDisplay.textContent = username;
+                }
+            }
+        }
+        
+        // 포인트 추가 함수
+        function addPoints() {
+            currentPoints += 3;
+            updateScoreDisplay();
+            // chapt.html로 이동
+            window.location.href = 'chapt.html';
+        }
+        
+        // 페이지 로드 시 점수 표시 업데이트
+        document.addEventListener('DOMContentLoaded', function() {
+            updateScoreDisplay();
+            displayUsername();
+        });
+        
+        // 점수 표시 업데이트 함수
+        function updateScoreDisplay() {
+            const scoreBox = document.querySelector('#score-box');
+            if (scoreBox) {
+                // localStorage에서 dataFile 읽어와서 level 이름 추출
+                let currentLevelName = "1_1"; // 기본값
+                const storedDataFile = localStorage.getItem('dataFile');
+                if (storedDataFile) {
+                    // data_subject_3.json -> subject_3
+                    // data_1_2.json -> 1_2
+                    const match = storedDataFile.match(/data_(.+)\.json/);
+                    if (match) {
+                        currentLevelName = match[1];
+                    }
+                }
+                // 모든 level의 누적 점수 계산
+                const totalLevelCount = level1Count + level2Count + level3Count + level4Count + level5Count + level6Count + level7Count + level8Count + level9Count + level10Count + level11Count + level12Count + level13Count;
+                scoreBox.innerHTML = `<div>point: ${currentPoints}, try:${currentTry}</div><div>level(${currentLevelName}) : ${currentLevel}, total: ${totalLevelCount}</div>`;
+            }
+            // localStorage에 저장
+            localStorage.setItem('currentPoints', currentPoints);
+            localStorage.setItem('currentTry', currentTry);
+            localStorage.setItem('currentLevel', currentLevel);
+            localStorage.setItem('currentTotal', currentTotal);
+            localStorage.setItem('level1Count', level1Count);
+            localStorage.setItem('level2Count', level2Count);
+            localStorage.setItem('level3Count', level3Count);
+            localStorage.setItem('level4Count', level4Count);
+            localStorage.setItem('level5Count', level5Count);
+            localStorage.setItem('level6Count', level6Count);
+            localStorage.setItem('level7Count', level7Count);
+            localStorage.setItem('level8Count', level8Count);
+            localStorage.setItem('level9Count', level9Count);
+            localStorage.setItem('level10Count', level10Count);
+            localStorage.setItem('level11Count', level11Count);
+            localStorage.setItem('level12Count', level12Count);
+            localStorage.setItem('level13Count', level13Count);
+        }
+        
+        // 현재 id를 URL에서 읽기 (전역 함수로 이동)
+        function getCurrentIdFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('id');
+        }
+        
+        document.addEventListener("DOMContentLoaded", function() {
+            let currentId = getCurrentIdFromUrl();
+            // 현재 ID에 따라 레벨 감지
+            // localStorage에서 dataFile 읽어오기
+            let dataFile = "assets/data/empty.json"; // 기본값
+            const storedDataFile = localStorage.getItem('dataFile');
+            if (storedDataFile) {
+                dataFile = "assets/data/" + storedDataFile;
+            }
+            
+            console.log('Loading data file:', dataFile);
+            fetch(dataFile)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Data loaded successfully:', data.length, 'items');
+                    // 현재 id의 인덱스 찾기
+                    let currentIdx = 0;
+                    if (currentId) {
+                        currentIdx = data.findIndex(d => d.id === currentId);
+                        if (currentIdx === -1) currentIdx = 0;
+                    }
+                    // 다음 id 결정
+                    let nextId = null;
+                    if (currentIdx < data.length - 1) {
+                        nextId = data[currentIdx + 1].id;
+                    } else {
+                        nextId = data[0].id; // 마지막이면 처음으로
+                    }
+                    
+                    // 현재 ID의 데이터 사용
+                    const points = data[currentIdx]?.points || [];
+                    let maxStar = 0;
+                    for (let i = 0; i < points.length; i++) {
+                        if (Object.keys(points[i]).some(k => /^S\d+ po_sition$/.test(k) && k !== 'S1004 po_sition')) {
+                            maxStar++;
+                        }
+                    }
+                    
+                    // 메인 이미지 설정 (현재 ID의 데이터 사용)
+                    const imgFile = data[currentIdx]?.points[0]?.["S1 image"];
+                    const mainImg = document.getElementById('main-image');
+                    if (mainImg && imgFile) {
+                        mainImg.src = "assets/images/" + imgFile;
+                    }
+
+                    // 별 포인트 표시
+                    const mainImageArea = document.getElementById('main-image-area');
+                    const mainText = document.getElementById('main-bottom-text'); // 텍스트 박스
+                    const iconRow = document.getElementById('icon-row');
+                    const pictureRow = document.getElementById('picture-row');
+
+                    let currentStar = 1;
+                    let starElements = [];
+
+                    // 이전 별의 아이콘들을 제거하는 함수
+                    function removePreviousIcons() {
+                        // 모든 모자, 동사, 전치사 아이콘 제거 (서브별 아이콘도 포함)
+                        const allIcons = mainImageArea.querySelectorAll('.papi-hat, .verb-icon, .preposition-icon, .sub-star-icon');
+                        allIcons.forEach(icon => icon.remove());
+
+                        // starElements에서도 아이콘 참조 제거
+                        for (let i = 1; i < starElements.length; i++) {
+                            if (starElements[i]) {
+                                if (starElements[i].hat) starElements[i].hat = null;
+                                if (starElements[i].verbIcon) starElements[i].verbIcon = null;
+                                if (starElements[i].prepositionIcon) starElements[i].prepositionIcon = null;
+                            }
+                        }
+                    }
+
+                    // 서브별 위에 아이콘을 표시하는 함수
+                    function showSubStarIcon(x, y, iconType, subIndex) {
+                        const subIcon = document.createElement('div');
+                        subIcon.className = `sub-star-icon ${iconType}`;
+                        subIcon.dataset.subIndex = subIndex;
+                        subIcon.style.left = (x * 100) + '%';
+                        subIcon.style.top = (y * 100) + '%';
+
+                        // 아이콘 타입에 따라 이미지와 스타일 설정
+                        const img = document.createElement('img');
+                        img.style.width = '100%';
+                        img.style.height = '100%';
+                        img.style.objectFit = 'contain';
+
+                        if (iconType === 'papi-hat') {
+                            img.src = 'assets/yoso/cap1.png';
+                            img.alt = '생일 꼬깔모자';
+                            subIcon.style.width = '60px';
+                            subIcon.style.height = '60px';
+                            subIcon.style.animation = 'birthday-bounce 1.5s ease-in-out infinite';
+                        } else if (iconType === 'verb-icon') {
+                            img.src = 'assets/yoso/ver1.png';
+                            img.alt = '동사 아이콘';
+                            subIcon.style.width = '60px';
+                            subIcon.style.height = '60px';
+                            subIcon.style.animation = 'verb-rotate 2s linear infinite';
+                        } else if (iconType === 'preposition-icon') {
+                            img.src = 'assets/yoso/preposition.png';
+                            img.alt = '전치사 아이콘';
+                            subIcon.style.width = '120px';
+                            subIcon.style.height = '120px';
+                        }
+
+                        subIcon.style.position = 'absolute';
+                        subIcon.style.zIndex = '4';
+                        subIcon.style.pointerEvents = 'auto';
+                        subIcon.style.cursor = 'pointer';
+                        subIcon.style.transform = 'translate(-50%, -100%)';
+
+                        subIcon.appendChild(img);
+
+                        // 클릭 이벤트 추가
+                        subIcon.addEventListener('click', function(e) {
+                            e.stopPropagation();
+                            subIcon.classList.add('icon-enlarged');
+                            setTimeout(() => {
+                                subIcon.classList.remove('icon-enlarged');
+                            }, 1000);
+                        });
+
+                        mainImageArea.appendChild(subIcon);
+                        return subIcon;
+                    }
+
+                    // 문장성분이 주어인지 확인하는 함수
+                    function isSubject(point, starNumber) {
+                        const subCategory = point[`S${starNumber} sub_category`];
+                        return subCategory === '주어';
+                    }
+
+                    // 문장성분이 서술어인지 확인하는 함수
+                    function isPredicate(point, starNumber) {
+                        const subCategory = point[`S${starNumber} sub_category`];
+                        return subCategory === '서술어';
+                    }
+
+                    // 품사가 전치사인지 확인하는 함수
+                    function isPreposition(point, starNumber) {
+                        const partOfSpeechDetail = point[`S${starNumber} part_of_speech_detail`];
+                        return partOfSpeechDetail === 'Prepositional';
+                    }
+
+                    // 생일 파티 꼬깔모자를 포인트 위에 표시하는 함수
+                    function showPapiHat(x, y, starNumber) {
+                        const hat = document.createElement('div');
+                        hat.className = 'papi-hat';
+                        hat.dataset.starNumber = starNumber;
+                        hat.style.left = (x * 100) + '%';
+                        hat.style.top = (y * 100) + '%';
+
+                        // cap1.png 이미지 추가
+                        const img = document.createElement('img');
+                        img.src = 'assets/yoso/cap1.png';
+                        img.alt = '생일 꼬깔모자';
+                        hat.appendChild(img);
+
+                        // 클릭 이벤트 추가
+                        hat.addEventListener('click', function(e) {
+                            e.stopPropagation();
+                            hat.classList.add('icon-enlarged');
+                            setTimeout(() => {
+                                hat.classList.remove('icon-enlarged');
+                            }, 1000);
+                        });
+
+                        mainImageArea.appendChild(hat);
+                        return hat;
+                    }
+
+                    // 동사 ver1.png를 포인트 위에 표시하는 함수
+                    function showVerbIcon(x, y, starNumber) {
+                        const verbIcon = document.createElement('div');
+                        verbIcon.className = 'verb-icon';
+                        verbIcon.dataset.starNumber = starNumber;
+                        verbIcon.style.left = (x * 100) + '%';
+                        verbIcon.style.top = (y * 100) + '%';
+
+                        // ver1.png 이미지 추가
+                        const img = document.createElement('img');
+                        img.src = 'assets/yoso/ver1.png';
+                        img.alt = '동사 아이콘';
+                        verbIcon.appendChild(img);
+
+                        // 클릭 이벤트 추가
+                        verbIcon.addEventListener('click', function(e) {
+                            e.stopPropagation();
+                            verbIcon.classList.add('icon-enlarged');
+                            setTimeout(() => {
+                                verbIcon.classList.remove('icon-enlarged');
+                            }, 1000);
+                        });
+
+                        mainImageArea.appendChild(verbIcon);
+                        return verbIcon;
+                    }
+
+                    // 전치사 preposition.png를 포인트 위에 표시하는 함수
+                    function showPrepositionIcon(x, y, starNumber) {
+                        const prepositionIcon = document.createElement('div');
+                        prepositionIcon.className = 'preposition-icon';
+                        prepositionIcon.dataset.starNumber = starNumber;
+                        prepositionIcon.style.left = (x * 100) + '%';
+                        prepositionIcon.style.top = (y * 100) + '%';
+
+                        // preposition.png 이미지 추가
+                        const img = document.createElement('img');
+                        img.src = 'assets/yoso/preposition.png';
+                        img.alt = '전치사 아이콘';
+                        prepositionIcon.appendChild(img);
+
+                        // 클릭 이벤트 추가
+                        prepositionIcon.addEventListener('click', function(e) {
+                            e.stopPropagation();
+                            prepositionIcon.classList.add('icon-enlarged');
+                            setTimeout(() => {
+                                prepositionIcon.classList.remove('icon-enlarged');
+                            }, 1000);
+                        });
+
+                        mainImageArea.appendChild(prepositionIcon);
+                        return prepositionIcon;
+                    }
+
+                    // photo-cell 들을 모두 가져옴 (새로운 위치)
+                    const photoCells = document.querySelectorAll('#picture-row .photo-cell img');
+
+                    function drawSubStarsAndLines(n) {
+                        // n번째 별 위치
+                        const point = points[n-1];
+                        const posKey = `S${n} po_sition`;
+                        const subKey = `S${n} sub_star_positions`;
+                        const mainPos = point?.[posKey];
+                        const subStars = point?.[subKey];
+                        const svg = document.getElementById('star-lines');
+                        if (!mainPos || !subStars || !svg) {
+                            if (svg) svg.innerHTML = '';
+                            return;
+                        }
+                        svg.innerHTML = "";
+
+                        // 메인 이미지 영역 크기
+                        const areaW = mainImageArea.offsetWidth;
+                        const areaH = mainImageArea.offsetHeight;
+
+                        // 메인 별의 실제 위치(px) - 별의 중심으로 조정
+                        const match = mainPos.match(/\(([^,]+),\s*([^)]+)\)/);
+                        if (!match) return;
+                        const x1 = parseFloat(match[1]);
+                        const y1 = parseFloat(match[2]);
+                        const px1 = x1 * areaW + 10; // 별의 중심 (별 크기 20px의 절반)
+                        const py1 = y1 * areaH + 10; // 별의 중심 (별 크기 20px의 절반)
+
+                        // 현재 별의 아이콘 타입 결정
+                        let iconType = null;
+                        if (isSubject(point, n)) {
+                            iconType = 'papi-hat';
+                        } else if (isPredicate(point, n)) {
+                            iconType = 'verb-icon';
+                        } else if (isPreposition(point, n)) {
+                            iconType = 'preposition-icon';
+                        }
+
+                        // sub_star 별들
+                        subStars.forEach((posStr, index) => {
+                            const m = posStr.match(/\(([^,]+),\s*([^)]+)\)/);
+                            if (!m) return;
+                            const x2 = parseFloat(m[1]);
+                            const y2 = parseFloat(m[2]);
+                            const px2 = x2 * areaW + 10; // 서브 별의 중심
+                            const py2 = y2 * areaH + 10; // 서브 별의 중심
+
+                            // 선 추가
+                            const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+                            line.setAttribute('x1', px1);
+                            line.setAttribute('y1', py1);
+                            line.setAttribute('x2', px2);
+                            line.setAttribute('y2', py2);
+                            line.setAttribute('stroke', 'green');
+                            line.setAttribute('stroke-width', '3');
+                            svg.appendChild(line);
+
+                            // sub_star(초록색 원) 추가
+                            const circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
+                            circle.setAttribute('cx', px2);
+                            circle.setAttribute('cy', py2);
+                            circle.setAttribute('r', 10.5);
+                            circle.setAttribute('fill', 'green');
+                            circle.setAttribute('stroke', '#fff');
+                            circle.setAttribute('stroke-width', '3');
+                            svg.appendChild(circle);
+
+                            // 메인 별과 같은 타입의 아이콘이 있다면 서브별 위에도 표시
+                            if (iconType) {
+                                showSubStarIcon(x2, y2, iconType, index);
+                            }
+                        });
+                    }
+
+                    function showStar(n) {
+                        if (n > maxStar) {
+                            showS1004Star();
+                            return;
+                        }
+
+                        // 이전 별의 아이콘들 제거
+                        removePreviousIcons();
+
+                        // 현재 별만 생성 (기존 별들은 유지)
+                        const key = `S${n} po_sition`;
+                        const pos = points[n-1]?.[key];
+                        if (pos) {
+                            const match = pos.match(/\(([^,]+),\s*([^)]+)\)/);
+                            if (match) {
+                                const x = parseFloat(match[1]);
+                                const y = parseFloat(match[2]);
+                                const star = document.createElement('div');
+                                star.className = 'star';
+                                star.style.left = (x * 100) + '%';
+                                star.style.top = (y * 100) + '%';
+                                star.dataset.starIndex = n;
+                                mainImageArea.appendChild(star);
+                                starElements[n] = {element: star, x, y};
+
+                                // 물 파장 효과 추가
+                                createWaterRipples(x, y);
+
+                                // 문장성분이 주어인 경우 생활파피 꼬깔모자 표시
+                                if (isSubject(points[n-1], n)) {
+                                    const hat = showPapiHat(x, y, n);
+                                    starElements[n].hat = hat;
+                                }
+
+                                // 문장성분이 서술어인 경우 동사 아이콘 표시
+                                if (isPredicate(points[n-1], n)) {
+                                    const verbIcon = showVerbIcon(x, y, n);
+                                    starElements[n].verbIcon = verbIcon;
+                                }
+
+                                // 품사가 전치사인 경우 전치사 아이콘 표시
+                                if (isPreposition(points[n-1], n)) {
+                                    const prepositionIcon = showPrepositionIcon(x, y, n);
+                                    starElements[n].prepositionIcon = prepositionIcon;
+                                }
+                                
+                                // text_small 값은 별 클릭 후에 표시되도록 초기에는 숨김
+                                const textSmall = points[n-1]?.[`S${n} text_small`];
+                                console.log(`Star ${n} text_small:`, textSmall); // 디버깅용 로그
+                                if (textSmall && textSmall.trim() !== '') {
+                                    const textElement = document.createElement('div');
+                                    textElement.className = 'star-text';
+                                    textElement.textContent = textSmall;
+                                    textElement.style.left = (x * 100) + '%';
+                                    textElement.style.top = (y * 100) + '%';
+                                    textElement.style.display = 'none'; // 초기에는 숨김
+                                    textElement.style.position = 'absolute';
+                                    textElement.style.backgroundColor = 'rgba(255, 255, 255, 0.95)';
+                                    textElement.style.padding = '8px 12px';
+                                    textElement.style.borderRadius = '8px';
+                                    textElement.style.fontSize = '16px';
+                                    textElement.style.color = '#000';
+                                    textElement.style.zIndex = '1000';
+                                    textElement.style.maxWidth = '250px';
+                                    textElement.style.wordWrap = 'break-word';
+                                    textElement.style.border = '2px solid #333';
+                                    textElement.style.boxShadow = '0 4px 8px rgba(0,0,0,0.3)';
+                                    textElement.style.fontWeight = 'bold';
+                                    mainImageArea.appendChild(textElement);
+                                    starElements[n].textElement = textElement;
+                                }
+                                // S별 클릭 시 오디오/텍스트/다음 별 처리 (일반화)
+                                // 텍스트는 계속 보이도록 유지
+                                star.style.pointerEvents = 'auto';
+                                star.style.cursor = 'pointer';
+                                star.addEventListener('click', function(e) {
+                                    e.stopPropagation();
+                                    
+                                    // 별 클릭 시 포인트 3점 추가
+                                    currentPoints += 3;
+                                    updateScoreDisplay();
+                                    
+                                    const audioText = points[n-1]?.[`S${n} audio_text`] || points[n-1]?.['audio_text'];
+                                    if (audioText) {
+                                        const audio = new Audio('assets/audio/' + audioText + '.mp3');
+                                        audio.play();
+                                        audio.onended = function() {
+                                            mainText.style.display = 'block'; // 오디오 끝나면 텍스트 표시
+                                            // 텍스트가 보인 후 0.8초 후 다음 별
+                                            setTimeout(function() {
+                                                currentStar++;
+                                                showStar(currentStar);
+                                            }, 800);
+                                        };
+                                    } else {
+                                        mainText.style.display = 'block'; // 오디오가 없으면 바로 텍스트 표시
+                                        setTimeout(function() {
+                                            currentStar++;
+                                            showStar(currentStar);
+                                        }, 800);
+                                    }
+                                    star.style.pointerEvents = 'none';
+                                    star.style.opacity = '0.3';
+                                    star.style.animation = 'none'; // 애니메이션 중지
+                                    
+                                    // 클릭 후 small_text 표시
+                                    console.log('Star clicked, textElement exists:', !!starElements[n].textElement); // 디버깅용 로그
+                                    if (starElements[n].textElement) {
+                                        console.log('Showing text:', starElements[n].textElement.textContent); // 디버깅용 로그
+                                        starElements[n].textElement.style.display = 'block';
+                                        // 3초 후 자동으로 숨김
+                                        setTimeout(() => {
+                                            if (starElements[n].textElement) {
+                                                starElements[n].textElement.style.display = 'none';
+                                            }
+                                        }, 3000);
+                                    }
+                                });
+                            }
+                        }
+                        // S별이 나타날 때마다 해당 이미지/텍스트 표시
+                        const imgFile = points[n-1]?.[`S${n} image`] || points[n-1]?.[`S${n} picture_1`];
+                        if (mainImg && imgFile) {
+                            mainImg.src = "assets/images/" + imgFile;
+                        }
+                        // 텍스트: text_Sn (클릭 후에 보이도록 숨김 상태로 설정)
+                        const text = points[n-1]?.[`text_S${n}`];
+                        if (mainText && text && text !== 'null' && text !== null) {
+                            mainText.textContent = text;
+                            mainText.style.display = 'none'; // 클릭 전에는 숨김
+                        } else if (mainText) {
+                            mainText.textContent = ''; // null이면 빈 공간으로 남김
+                            mainText.style.display = 'none';
+                        }
+                        // 아이콘 표시
+                        showIconsForPoint(points[n-1], n);
+                        // 사진 표시(상단 박스)
+                        showPicturesForPoint(points[n-1], n);
+                        // n번 별의 sub_star와 선 표시, 아니면 제거
+                        if (n >= 1 && n <= maxStar) {
+                            drawSubStarsAndLines(n);
+                        } else {
+                            const svg = document.getElementById('star-lines');
+                            if (svg) svg.innerHTML = '';
+                        }
+                    }
+
+                    // 물 파장 효과 생성 함수
+                    function createWaterRipples(x, y) {
+                        // 기존 물 파장 제거
+                        const existingRipples = mainImageArea.querySelectorAll('.water-ripple');
+                        existingRipples.forEach(ripple => ripple.remove());
+                        
+                        // 새로운 물 파장 생성 (3개)
+                        for (let i = 0; i < 3; i++) {
+                            const ripple = document.createElement('div');
+                            ripple.className = 'water-ripple';
+                            // 별의 정확한 중심 위치에 맞춤 (별은 20px 크기이므로 10px 오프셋)
+                            ripple.style.left = `calc(${x * 100}% + 10px)`;
+                            ripple.style.top = `calc(${y * 100}% + 10px)`;
+                            ripple.style.transform = 'translate(-50%, -50%)'; // 중심 정렬
+                            ripple.style.animationDelay = (i * 1) + 's';
+                            mainImageArea.appendChild(ripple);
+                        }
+                    }
+                    
+                    function showS1004Star() {
+                        if (mainImageArea.querySelector('.blackhole-star')) return;
+                        const s1004Point = points.find(p => p['S1004 po_sition']);
+                        if (!s1004Point) return;
+                        const pos = s1004Point['S1004 po_sition'];
+                        const match = pos.match(/\(([^,]+),\s*([^)]+)\)/);
+                        if (match) {
+                            const x = parseFloat(match[1]);
+                            const y = parseFloat(match[2]);
+                            const blackhole = document.createElement('div');
+                            blackhole.className = 'blackhole-star';
+                            blackhole.style.left = (x * 100) + '%';
+                            blackhole.style.top = (y * 100) + '%';
+                            mainImageArea.appendChild(blackhole);
+                            
+                            // S1004 별에도 물 파장 효과 추가
+                            createWaterRipples(x, y);
+
+                            // 클릭 이벤트: 노란 바탕에 작업문장 + NEXT 버튼, 자동 이동 없음
+                            blackhole.addEventListener('click', function() {
+                                // S1004 클릭 시 level에 1점 추가
+                                currentLevel += 1;
+                                updateScoreDisplay();
+                                
+                                const centerSentence = document.getElementById('center-sentence');
+                                if (centerSentence) {
+                                    centerSentence.innerHTML = '';
+                                    // 작업문장
+                                    const sentence = document.createElement('div');
+                                    sentence.textContent = data[currentIdx]?.work_sentence || '';
+                                    sentence.style.marginBottom = '32px';
+                                    sentence.style.fontSize = '2.2rem';
+                                    // NEXT 버튼
+                                    const nextBtn = document.createElement('button');
+                                    nextBtn.textContent = 'NEXT';
+                                    nextBtn.style.fontSize = '2rem';
+                                    nextBtn.style.padding = '16px 40px';
+                                    nextBtn.style.background = '#222';
+                                    nextBtn.style.color = '#fff';
+                                    nextBtn.style.border = 'none';
+                                    nextBtn.style.borderRadius = '12px';
+                                    nextBtn.style.cursor = 'pointer';
+                                    nextBtn.onclick = function() {
+                                        // point 점수를 try 점수에 누적하고 초기화
+                                        currentTry += currentPoints;
+                                        currentPoints = 0; // point 초기화
+                                        
+                                        // 현재 ID에 따라 level 카운트 증가
+                                        const currentId = getCurrentIdFromUrl();
+                                        if (currentId && currentId.includes('level1')) {
+                                            level1Count++;
+                                        } else if (currentId && currentId.includes('level2')) {
+                                            level2Count++;
+                                        } else if (currentId && currentId.includes('level3')) {
+                                            level3Count++;
+                                        } else if (currentId && currentId.includes('level4')) {
+                                            level4Count++;
+                                        } else if (currentId && currentId.includes('level5')) {
+                                            level5Count++;
+                                        } else if (currentId && currentId.includes('level6')) {
+                                            level6Count++;
+                                        } else if (currentId && currentId.includes('level7')) {
+                                            level7Count++;
+                                        } else if (currentId && currentId.includes('level8')) {
+                                            level8Count++;
+                                        } else if (currentId && currentId.includes('level9')) {
+                                            level9Count++;
+                                        } else if (currentId && currentId.includes('level10')) {
+                                            level10Count++;
+                                        } else if (currentId && currentId.includes('level11')) {
+                                            level11Count++;
+                                        } else if (currentId && currentId.includes('level12')) {
+                                            level12Count++;
+                                        } else if (currentId && currentId.includes('level13')) {
+                                            level13Count++;
+                                        }
+                                        
+                                        updateScoreDisplay();
+                                        // 다음 아이디로 이동
+                                        window.location.href = `main.html?id=${nextId}`;
+                                    };
+                                    centerSentence.appendChild(sentence);
+                                    centerSentence.appendChild(nextBtn);
+                                    centerSentence.style.display = 'block';
+                                }
+                            });
+                        }
+                    }
+
+                    function showIconsForPoint(point, n) {
+                        if (!iconRow) return;
+                        iconRow.innerHTML = ""; // 기존 아이콘 지우기
+                        // 실제 아이콘 개수만큼만 동적으로 추가
+                        let iconCount = 0;
+                        for (let i = 1; i <= 6; i++) {
+                            const iconFile = point[`S${n} icon_${i}`];
+                            if (iconFile) {
+                                iconCount++;
+                            }
+                        }
+                        if (iconCount === 0) {
+                            iconRow.style.display = 'none';
+                        } else {
+                            iconRow.style.display = 'flex';
+                        }
+                        for (let i = 1; i <= 6; i++) {
+                            const iconFile = point[`S${n} icon_${i}`];
+                            if (iconFile) {
+                                const img = document.createElement('img');
+                                img.src = "assets/yoso/" + iconFile;
+                                img.alt = `아이콘${i}`;
+                                img.style.width = `calc(${100/iconCount}% - 8px)`;
+                                img.style.height = "138.24px";
+                                img.style.maxHeight = "138.24px";
+                                img.style.objectFit = "contain";
+                                img.style.flex = `1 1 ${100/iconCount}%`;
+
+                                // 클릭 이벤트 추가
+                                img.addEventListener('click', function(e) {
+                                    e.stopPropagation();
+                                    img.classList.add('bottom-icon-enlarged');
+                                    setTimeout(() => {
+                                        img.classList.remove('bottom-icon-enlarged');
+                                    }, 1000);
+                                });
+
+                                iconRow.appendChild(img);
+                            }
+                        }
+                    }
+
+                    function showPicturesForPoint(point, n) {
+                        // S별의 picture_1~picture_4를 사진 박스에 표시
+                        const pictureRow = document.getElementById('picture-row');
+                        pictureRow.innerHTML = ''; // 기존 사진 박스들 제거
+                        
+                        let hasPictures = false;
+                        for (let i = 1; i <= 4; i++) {
+                            const picFile = point[`S${n} picture_${i}`];
+                            if (picFile) {
+                                hasPictures = true;
+                                const photoCell = document.createElement('div');
+                                photoCell.className = 'photo-cell';
+                                photoCell.style.cssText = `flex:1; ${i < 4 ? 'border-right:2px solid #000;' : ''} height:100%; display:flex; align-items:center; justify-content:center;`;
+                                
+                                const img = document.createElement('img');
+                                img.src = "assets/picture/" + picFile;
+                                img.alt = `사진${i}`;
+                                img.style.cssText = "width:100%;height:100%;object-fit:cover;";
+
+                                // 클릭 이벤트 추가
+                                img.addEventListener('click', function(e) {
+                                    e.stopPropagation();
+                                    img.classList.add('picture-enlarged');
+                                    setTimeout(() => {
+                                        img.classList.remove('picture-enlarged');
+                                    }, 1000);
+                                });
+
+                                photoCell.appendChild(img);
+                                pictureRow.appendChild(photoCell);
+                            }
+                        }
+                        
+                        // 사진이 있으면 박스 표시, 없으면 숨김
+                        pictureRow.style.display = hasPictures ? 'flex' : 'none';
+                    }
+
+                    // S1 별만 먼저 표시
+                    showStar(1);
+                    // S1004 별은 바로 표시하지 않음
+
+                    // 메인 이미지 영역 클릭 시, 현재 별 중심과의 거리 계산
+                    mainImageArea.addEventListener('click', function(e) {
+                        const starInfo = starElements[currentStar];
+                        if (!starInfo) return;
+                        const rect = mainImageArea.getBoundingClientRect();
+                        const clickX = e.clientX - rect.left;
+                        const clickY = e.clientY - rect.top;
+                        const areaW = mainImageArea.offsetWidth;
+                        const areaH = mainImageArea.offsetHeight;
+                        const starX = starInfo.x * areaW;
+                        const starY = starInfo.y * areaH;
+                        const dist = Math.sqrt(Math.pow(clickX - starX, 2) + Math.pow(clickY - starY, 2));
+                        if (dist <= 30) {
+                            // 현재 별 비활성화(회색)
+                            starInfo.element.style.pointerEvents = 'none';
+                            starInfo.element.style.color = '#aaa';
+                            // 다음 별 표시
+                            currentStar++;
+                            showStar(currentStar);
+                            // S5까지 모두 클릭한 후 S1004 별 표시
+                            if (currentStar > maxStar) {
+                                showS1004Star();
+                            }
+                        }
+                    });
+
+                    // 이미지가 로드된 후, 별 위치 재계산
+                    mainImg.onload = function() {
+                        // 별, 선, 블랙홀 등 위치 재계산 함수 호출
+                        redrawAllStars();
+                    };
+
+                    // 별, 선, 블랙홀 등 위치를 이미지 표시 영역에 맞게 다시 그리는 함수
+                    function redrawAllStars() {
+                        // 별들 다시 그리기
+                        for (let n = 1; n <= maxStar; n++) {
+                            if (starElements[n] && starElements[n].element) {
+                                const x = starElements[n].x;
+                                const y = starElements[n].y;
+                                const areaW = mainImageArea.offsetWidth;
+                                const areaH = mainImageArea.offsetHeight;
+                                starElements[n].element.style.left = (x * 100) + '%';
+                                starElements[n].element.style.top = (y * 100) + '%';
+                            }
+                        }
+                        // S1004 블랙홀 위치 재계산
+                        const blackhole = mainImageArea.querySelector('.blackhole-star');
+                        if (blackhole) {
+                            const s1004 = points.find(p => p["S1004 po_sition"]);
+                            if (s1004) {
+                                const pos = s1004["S1004 po_sition"];
+                                const match = pos.match(/\(([^,]+),\s*([^)]+)\)/);
+                                if (match) {
+                                    const x = parseFloat(match[1]);
+                                    const y = parseFloat(match[2]);
+                                    blackhole.style.left = (x * 100) + '%';
+                                    blackhole.style.top = (y * 100) + '%';
+                                }
+                            }
+                        }
+                        // sub_star 선/원 다시 그리기
+                        if (currentStar >= 1 && currentStar <= maxStar) {
+                            drawSubStarsAndLines(currentStar);
+                        }
+                    }
+
+
+
+                })
+                .catch(error => {
+                    console.error('Error loading data file:', error);
+                    console.log('Attempting to load default file: assets/data/empty.json');
+                    // 기본 파일로 재시도
+                    return fetch('assets/data/empty.json')
+                        .then(response => response.json())
+                        .then(data => {
+                            console.log('Default data loaded successfully:', data.length, 'items');
+                            // 여기서 기본 데이터로 초기화
+                            // ... 기존 로직 반복
+                        })
+                        .catch(defaultError => {
+                            console.error('Failed to load default file:', defaultError);
+                            alert('데이터 파일을 로드할 수 없습니다. 페이지를 새로고침해주세요.');
+                        });
+                });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+학생 비밀번호 목록 (2025. 8. 21.)
+
+번호	이름	전화번호	학생별명	학원	이메일	비밀번호
+1	서동희	010-2000-7480	동희	Talkingstar	01020007480@talkingstar.com	7480서동T78$
+2	정세빈	010-3134-4040	세빈	Talkingstar	01031344040@talkingstar.com	4040정세T42$
+3	송현준	010-2853-1290	현준	Talkingstar	01028531290@talkingstar.com	1290송현T62!
+4	김가영	010-2504-5688	가영	Talkingstar	01025045688@talkingstar.com	5688김가T69#
+5	옥혜리	010-6354-0366	혜리	Talkingstar	01063540366@talkingstar.com	0366옥혜T70#
+6	한아란	010-4577-5623	아란	Talkingstar	01045775623@talkingstar.com	5623한아T24!
+7	오주안	010-5184-2367	주안	Talkingstar	01051842367@talkingstar.com	2367오주T46!
+8	김하준	010-5158-8397	하준	Talkingstar	01051588397@talkingstar.com	8397김하T45#
+9	고이담	010-2324-5172	이담	Talkingstar	01023245172@talkingstar.com	5172고이T54$
+10	김예림	010-4475-9340	예림	Talkingstar	01044759340@talkingstar.com	9340김예T71@
+11	오하린	010-9434-9343	하린	Talkingstar	01094349343@talkingstar.com	9343오하T18$
+12	이로이	010-9428-5797	로이	Talkingstar	01094285797@talkingstar.com	5797이로T15@
+13	이지온	010-9696-8587	지온	Talkingstar	01096968587@talkingstar.com	8587이지T94!
+14	윤가온	010-9947-9695	가온	Talkingstar	01099479695@talkingstar.com	9695윤가T61#
+15	윤민서	010-5068-4965	민서	Talkingstar	01050684965@talkingstar.com	4965윤민T24$
+16	김도담	010-8887-8722	도담	Talkingstar	01088878722@talkingstar.com	8722김도T72#
+17	노찬솔	010-6510-6357	찬솔	Talkingstar	01065106357@talkingstar.com	6357노찬T13$
+18	정우영	010-9688-5504	우영	Talkingstar	01096885504@talkingstar.com	5504정우T30!
+19	김연서	010-2094-2198	연서	Talkingstar	01020942198@talkingstar.com	2198김연T63#
+20	김초원	010-2774-3380	초원	Talkingstar	01027743380@talkingstar.com	3380김초T65$
+21	조윤설	010-5050-2566	윤설	Talkingstar	01050502566@talkingstar.com	2566조윤T11!
+22	정호원	010-5277-9058	호원	Talkingstar	01052779058@talkingstar.com	9058정호T85#
+23	김유리	010-4554-4316	유리	Talkingstar	01045544316@talkingstar.com	4316김유T26$
+24	조예린	010-2393-2827	예린	Talkingstar	01023932827@talkingstar.com	2827조예T25!
+25	김승비	010-4147-4996	승비	Talkingstar	01041474996@talkingstar.com	4996김승T72!
+26	정지호	010-2107-1073	지호	Talkingstar	01021071073@talkingstar.com	1073정지T38@
+27	성보민	010-7512-3227	보민	Talkingstar	01075123227@talkingstar.com	3227성보T48@
+28	양예준	010-4870-6526	예준	Talkingstar	01048706526@talkingstar.com	6526양예T99@
+
+
+29	이민서	010-6370-4605	민서	Talkingstar	01063704605@talkingstar.com	4605이민T39@
+30	조아름	010-3269-3015	아름	Talkingstar	01032693015@talkingstar.com	3015조아T61$
+
+
+
+
+
+31	추연서	010-5886-1042	연서	Talkingstar	01058861042@talkingstar.com	1042추연T49!
+32	하주원	010-7941-6422	주원	Talkingstar	01079416422@talkingstar.com	6422하주T40$
+33	최지웅	010-4632-6787	지웅	Talkingstar	01046326787@talkingstar.com	6787최지T81!
+34	박지환	010-3198-5510	지환	Talkingstar	01031985510@talkingstar.com	5510박지T40#
+35	문지유	010-5790-8929	지유	Talkingstar	01057908929@talkingstar.com	8929문지T98!
+36	이서준	010-7929-3851	서준	Talkingstar	01079293851@talkingstar.com	3851이서T63$
+37	김민재	010-2332-5542	민재	Talkingstar	01023325542@talkingstar.com	5542김민T55@
+38	김다희	010-4194-8900	다희	Talkingstar	01041948900@talkingstar.com	8900김다T79$
+39	김승윤	010-2335-1850	승윤	Talkingstar	01023351850@talkingstar.com	1850김승T15@
+40	황승빈	010-4521-3373	승빈	Talkingstar	01045213373@talkingstar.com	3373황승T32@
+41	이규연	010-3185-0322	규연	Talkingstar	01031850322@talkingstar.com	0322이규T71!
+42	류다현	010-3568-2873	다현	Talkingstar	01035682873@talkingstar.com	2873류다T16#
+43	노채린	010-8515-4414	채린	Talkingstar	01085154414@talkingstar.com	4414노채T55!
+44	정지성	010-2635-9942	지성	Talkingstar	01026359942@talkingstar.com	9942정지T94#
+45	이재성	010-2791-4832	재성	Talkingstar	01027914832@talkingstar.com	4832이재T55!
+46	최하윤	010-9444-6889	하윤	Talkingstar	01094446889@talkingstar.com	6889최하T87#
+47	이우재	010-7156-7855	우재	Talkingstar	01071567855@talkingstar.com	7855이우T27$
+48	박시완	010-8534-8318	시완	Talkingstar	01085348318@talkingstar.com	8318박시T88!
+49	최예준	010-7458-3303	예준	Talkingstar	01074583303@talkingstar.com	3303최예T29#
+50	김혜림	010-4556-8875	혜림	Talkingstar	01045568875@talkingstar.com	8875김혜T63#
+51	정현우	010-2807-6695	현우	Talkingstar	01028076695@talkingstar.com	6695정현T94@
+52	박은찬	010-6778-2352	은찬	Talkingstar	01067782352@talkingstar.com	2352박은T38@
+53	김유나	010-9881-1422	유나	Talkingstar	01098811422@talkingstar.com	1422김유T94#
+54	최하윤	010-9312-7148	하윤	Talkingstar	01093127148@talkingstar.com	7148최하T90#
+55	김수영	010-8950-2625	수영	Talkingstar	01089502625@talkingstar.com	2625김수T82@

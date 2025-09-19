@@ -1,0 +1,7 @@
+/*    /index.html   200
+
+# JSON 파일들에 대한 명시적 접근 허용
+/assets/data/*.json  /assets/data/:splat  200
+
+# API routes (if needed in future)
+/api/*  /api/  200

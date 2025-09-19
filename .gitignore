@@ -1,0 +1,45 @@
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+
+# Log files
+*.log
+login_log.txt
+login_log.json
+activity_log.txt
+activity_log.json
+
+# Database files
+*.sql
+*.db
+
+# Server files
+server.js
+db_connection.php
+db-config.js
+
+# Development files
+*.py
+*.bat
+*.md
+!README.md
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db 

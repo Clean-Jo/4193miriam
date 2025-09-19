@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="kr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: #f0f2f5;
+        }
+        .login-container {
+            background: #fff;
+            padding: 40px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            width: 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .login-container h2 {
+            margin: 0 0 18px 0;
+            text-align: center;
+            color: #333;
+        }
+        .login-container input {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        .login-container button {
+            padding: 12px;
+            background: #4CAF50;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .login-container button:hover {
+            background: #388e3c;
+        }
+        .error-message {
+            color: #e53935;
+            text-align: center;
+            font-size: 15px;
+            margin-top: 5px;
+        }
+    
+        /* Picture Layer 스타일 추가 */
+        .picture-layer {
+            position: absolute;
+            width: 300px;
+            height: 200px;
+            z-index: 15;
+            overflow: hidden;
+            border: 2px solid #333;
+            background-color: #f0f0f0;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .picture-layer img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .picture-layer .picture-number {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: bold;
+            z-index: 1;
+        }
+        
+        /* Picture Element 스타일 */
+        .picture-element {
+            width: calc(var(--container-size) * 0.45) !important;
+            height: calc(var(--container-size) * 0.45) !important;
+            object-fit: cover;
+            display: block;
+            margin: auto;
+            border-radius: 50%;
+        }
+        
+        .picture-cell {
+            width: calc(var(--container-size) * 0.5);
+            height: calc(var(--container-size) * 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #333;
+            background-color: #f0f0f0;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* 별 스타일 추가 */
+        .star {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, #ffd700 0%, #ffed4e 50%, #ffd700 100%);
+            border-radius: 50%;
+            animation: starGlow 2s ease-in-out infinite;
+            z-index: 20;
+        }
+        
+        /* 별 후광 효과 */
+        .star::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.6) 0%, rgba(255, 215, 0, 0.3) 50%, transparent 100%);
+            border-radius: 50%;
+            animation: haloGlow 2s ease-in-out infinite;
+        }
+        
+        /* 별 크기 축소 및 후광 애니메이션 */
+        @keyframes starGlow {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(0.7);
+                opacity: 0.8;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes haloGlow {
+            0% {
+                transform: scale(1);
+                opacity: 0.6;
+            }
+            50% {
+                transform: scale(0.5);
+                opacity: 0.3;
+            }
+            100% {
+                transform: scale(1.2);
+                opacity: 0.6;
+            }
+        }
+        
+        /* Yoso Element 스타일 */
+        .yoso-element {
+            position: absolute;
+            z-index: 10;
+            pointer-events: auto;
+            cursor: default;
+            transition: all 0.3s ease;
+            opacity: 0.95;
+        }
+        
+        .yoso-element:hover {
+            transform: scale(1.1);
+            opacity: 1;
+        }
+        
+        /* 반응형 Yoso Element 크기 조정 */
+        @media screen and (max-width: 500px) {
+            .yoso-element {
+                width: calc(var(--container-size) * 0.225);
+                height: calc(var(--container-size) * 0.225);
+            }
+        }
+
+        @media screen and (min-width: 501px) and (max-width: 800px) {
+            .yoso-element {
+                width: calc(var(--container-size) * 0.3);
+                height: calc(var(--container-size) * 0.3);
+            }
+        }
+
+        @media screen and (min-width: 801px) and (max-width: 1200px) {
+            .yoso-element {
+                width: calc(var(--container-size) * 0.7);
+                height: calc(var(--container-size) * 0.7);
+            }
+        }
+
+        @media screen and (min-width: 1201px) and (max-width: 1400px) {
+            .yoso-element {
+                width: calc(var(--container-size) * 0.8);
+                height: calc(var(--container-size) * 0.8);
+            }
+        }
+
+        @media screen and (min-width: 1401px) and (max-width: 1700px) {
+            .yoso-element {
+                width: calc(var(--container-size) * 0.9);
+                height: calc(var(--container-size) * 0.9);
+            }
+        }
+
+        @media screen and (min-width: 1701px) and (max-width: 2100px) {
+            .yoso-element {
+                width: calc(var(--container-size) * 1.05);
+                height: calc(var(--container-size) * 1.05);
+            }
+        }
+
+        @media screen and (min-width: 2101px) {
+            .yoso-element {
+                width: calc(var(--container-size) * 1.2);
+                height: calc(var(--container-size) * 1.2);
+            }
+        }
+
+        /* 학생 계정 목록 스타일 */
+        .student-accounts {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .student-accounts h4 {
+            margin: 0 0 10px 0;
+            color: #495057;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .student-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .add-student-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .add-student-btn:hover {
+            background: #218838;
+            transform: translateY(-1px);
+        }
+
+        .edit-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 30px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .edit-btn:hover {
+            background: #0056b3;
+            transform: scale(1.1);
+        }
+
+        .toggle-btn {
+            background: none;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 0;
+            margin-left: 10px;
+        }
+
+        .students-list {
+            max-height: 300px;
+            overflow-y: auto;
+            font-size: 12px;
+            color: #6c757d;
+            line-height: 1.4;
+        }
+
+        .student-item {
+            margin-bottom: 8px;
+            padding: 8px;
+            background: #ffffff;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .student-item:hover {
+            background: #f8f9fa;
+            border-color: #4CAF50;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(76, 175, 80, 0.2);
+        }
+
+        .student-item.clickable {
+            position: relative;
+        }
+
+        .student-item.clickable::before {
+            content: "👆 클릭하여 로그인";
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #4CAF50;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .student-item.clickable:hover::before {
+            opacity: 1;
+        }
+
+        .student-id {
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .student-password {
+            color: #007bff;
+            font-family: monospace;
+        }
+
+        .student-info {
+            font-size: 11px;
+            color: #868e96;
+            margin-top: 2px;
+        }
+
+        .info-note {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #868e96;
+        }
+
+        /* 모달창 스타일 */
+        .modal {
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(2px);
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 25px;
+            border-bottom: 1px solid #e9ecef;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .close {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+        }
+
+        .close:hover {
+            opacity: 1;
+        }
+
+        .modal-body {
+            padding: 25px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+            background-color: #fff;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 20px 25px;
+            border-top: 1px solid #e9ecef;
+            background-color: #f8f9fa;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            min-width: 80px;
+        }
+
+        .btn-primary {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #45a049;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+            transform: translateY(-1px);
+        }
+
+        /* 로그인 타입 선택 버튼 호버 효과 */
+        .login-type-btn {
+            padding: 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .login-type-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+        }
+
+        .student-login-btn {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .student-login-btn:hover {
+            background: #45a049;
+        }
+
+        .admin-type-btn {
+            background: #ff6b35;
+            color: white;
+        }
+
+        .admin-type-btn:hover {
+            background: #e55a2b;
+        }
+
+        @media (max-width: 768px) {
+            .modal-content {
+                margin: 2% auto;
+                width: 95%;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .modal-body {
+                padding: 20px;
+            }
+
+            .modal-header,
+            .modal-footer {
+                padding: 15px 20px;
+            }
+        }
+
+        /* 관리자 로그인 버튼 스타일 */
+        .admin-login-btn {
+            flex: 1;
+            background: #ff6b35;
+            border: none;
+            padding: 12px;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .admin-login-btn:hover {
+            background: #e55a2b;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.4);
+        }
+
+        .admin-login-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 6px rgba(255, 107, 53, 0.3);
+        }
+
+        .admin-login-btn::before {
+            content: '🔐';
+            margin-right: 8px;
+        }
+
+        /* 환영 메시지 애니메이션 */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-20px);
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- 관리자 상태 표시 및 로그아웃 -->
+    <div id="admin-status" style="position:fixed;top:20px;right:20px;z-index:1000;display:none;">
+        <div style="background: linear-gradient(135deg, #28a745, #20c997); color: white; padding: 10px 15px; border-radius: 8px; margin-bottom: 10px; font-size: 12px; text-align: center; box-shadow: 0 2px 10px rgba(40, 167, 69, 0.3);">
+            <div id="admin-level-text" style="font-weight: 600; margin-bottom: 2px;"></div>
+            <div id="admin-name-text" style="font-size: 11px; opacity: 0.9;"></div>
+        </div>
+        <button id="logout-btn" style="width: 100%; background: #dc3545; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; transition: background 0.2s;">로그아웃</button>
+    </div>
+
+    <!-- 일반 사용자용 로그아웃 버튼 -->
+    <button id="normal-logout-btn" style="position:fixed;top:20px;right:20px;z-index:1000;background: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 12px;">logout</button>
+    
+    <!-- 별 요소들 추가 -->
+    <div class="star" style="top: 20%; left: 10%;"></div>
+    <div class="star" style="top: 15%; right: 15%;"></div>
+    <div class="star" style="top: 80%; left: 20%;"></div>
+    <div class="star" style="top: 85%; right: 10%;"></div>
+    <div class="star" style="top: 50%; left: 5%;"></div>
+    <div class="star" style="top: 60%; right: 5%;"></div>
+    
+    <!-- 로그인 타입 선택 화면 -->
+    <div class="login-container" id="login-type-selection" style="text-align: center;">
+        <h2>로그인 타입 선택</h2>
+        <p style="color: #6c757d; margin-bottom: 30px;">어떤 방식으로 로그인하시겠습니까?</p>
+
+        <div style="display: flex; flex-direction: column; gap: 15px;">
+            <button type="button" onclick="showStudentLogin()" class="login-type-btn student-login-btn">
+                👨‍🎓 학생 로그인
+            </button>
+            <button type="button" onclick="showAdminLogin()" class="login-type-btn admin-type-btn">
+                🔐 관리자 로그인
+            </button>
+        </div>
+    </div>
+
+    <!-- 학생 로그인 폼 -->
+    <form class="login-container" id="login-form" autocomplete="off" style="display: none;">
+        <h2>👨‍🎓 학생 로그인</h2>
+
+        <!-- 학원 선택 -->
+        <div style="margin-bottom: 15px;">
+            <label for="academy-select" style="font-size: 14px; color: #495057; margin-bottom: 5px; display: block;">학원 선택:</label>
+            <select id="academy-select" style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px;">
+                <option value="Talkingstar">Talkingstar</option>
+                <option value="PRESENT">PRESENT</option>
+                <option value="Rekshenglish">Rekshenglish</option>
+                <option value="Thinkbrain">Thinkbrain</option>
+                <option value="학원4">학원4</option>
+                <option value="학원5">학원5</option>
+                <option value="학원6">학원6</option>
+                <option value="학원7">학원7</option>
+                <option value="학원8">학원8</option>
+                <option value="학원9">학원9</option>
+            </select>
+        </div>
+
+        <input type="text" id="name" placeholder="ID" required autofocus>
+        <input type="password" id="password" placeholder="Password" required>
+
+        <div style="display: flex; gap: 10px;">
+            <button type="button" onclick="showLoginTypeSelection()" style="flex: 1; background: #6c757d;">← 뒤로</button>
+            <button type="submit" style="flex: 2;">학생 로그인</button>
+        </div>
+
+        <!-- 관리자 모드 표시 -->
+        <div id="admin-mode-indicator" style="display: none; margin-top: 15px; padding: 10px; background: linear-gradient(135deg, #28a745, #20c997); color: white; border-radius: 6px; text-align: center; font-weight: 600;">
+            🔐 관리자 모드 활성화됨 - 학생 관리 기능 사용 가능
+        </div>
+
+        <div class="error-message" id="error-message" style="display:none;"></div>
+
+        <!-- 등록된 학생 계정 정보 (관리자만 표시) -->
+        <div class="student-accounts" id="student-accounts-section" style="display: none;">
+            <h4>
+                <div class="student-header" onclick="toggleStudentsList()">
+                    📋 등록된 학생 계정 (<span id="student-count">로딩중...</span>)
+                    <span class="toggle-btn" id="toggle-icon">▼</span>
+                </div>
+                <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                    <button class="add-student-btn" id="add-student-btn" onclick="openAddStudentModal(); event.stopPropagation();" title="새 학생 추가" style="display: none;">
+                        ➕ 추가
+                    </button>
+                    <button class="add-student-btn" id="bulk-add-btn" onclick="addNewStudents(); event.stopPropagation();" title="학원1~9 학생 대량 추가" style="display: none; background: #ff6b35;">
+                        📚 대량추가
+                    </button>
+                </div>
+            </h4>
+            <div class="students-list" id="students-list" style="display: none;">
+                <div id="students-container">
+                    로딩중...
+                </div>
+            </div>
+            <div class="info-note" id="info-note">
+                💡 의뢰인님이 쉽게 접근할 수 있도록 전체 계정 정보를 제공합니다.
+            </div>
+        </div>
+    </form>
+
+    <!-- 학생 편집 모달창 -->
+    <div id="student-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">학생 추가</h3>
+                <span class="close" onclick="closeStudentModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="student-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="student-id">아이디 (ID):</label>
+                            <input type="text" id="student-id" name="id" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="student-password">비밀번호:</label>
+                            <input type="text" id="student-password" name="password" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="student-name">학생 이름:</label>
+                            <input type="text" id="student-name" name="student_name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="english-name">영어 이름:</label>
+                            <input type="text" id="english-name" name="English_name">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="student-class">반:</label>
+                            <select id="student-class" name="Class" required>
+                                <option value="">선택하세요</option>
+                                <option value="Beginer_B">Beginer_B</option>
+                                <option value="basic_A">basic_A</option>
+                                <option value="basic_B">basic_B</option>
+                                <option value="inter_A">inter_A</option>
+                                <option value="inter_B">inter_B</option>
+                                <option value="advence_A">advence_A</option>
+                                <option value="advence_B">advence_B</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="student-grade">학년:</label>
+                            <select id="student-grade" name="Grade" required>
+                                <option value="">선택하세요</option>
+                                <option value="1">1학년</option>
+                                <option value="2">2학년</option>
+                                <option value="3">3학년</option>
+                                <option value="4">4학년</option>
+                                <option value="5">5학년</option>
+                                <option value="6">6학년</option>
+                                <option value="7">7학년</option>
+                                <option value="8">8학년</option>
+                                <option value="9">9학년</option>
+                                <option value="10">10학년</option>
+                                <option value="11">11학년</option>
+                                <option value="12">12학년</option>
+                                <option value="기타">기타</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="student-academy">학원:</label>
+                            <select id="student-academy" name="Academy" required>
+                                <option value="Talkingstar">Talkingstar</option>
+                                <option value="PRESENT">PRESENT</option>
+                                <option value="Rekshenglish">Rekshenglish</option>
+                                <option value="Thinkbrain">Thinkbrain</option>
+                                <option value="학원4">학원4</option>
+                                <option value="학원5">학원5</option>
+                                <option value="학원6">학원6</option>
+                                <option value="학원7">학원7</option>
+                                <option value="학원8">학원8</option>
+                                <option value="학원9">학원9</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="student-phone">전화번호:</label>
+                            <input type="text" id="student-phone" name="Phonnumber" placeholder="010-0000-0000">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="student-keynumber">키번호:</label>
+                            <input type="text" id="student-keynumber" name="Keynumber" placeholder="a001">
+                        </div>
+                        <div class="form-group">
+                            <label for="student-startday">시작일:</label>
+                            <input type="date" id="student-startday" name="StartDay">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeStudentModal()">취소</button>
+                <button type="button" class="btn btn-primary" onclick="saveStudent()">저장</button>
+                <button type="button" class="btn btn-danger" id="delete-btn" onclick="deleteStudent()" style="display: none;">삭제</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 관리자 로그인 모달창 -->
+    <div id="admin-login-modal" class="modal" style="display: none;">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #ff6b35, #e55a2b);">
+                <h3>🔐 관리자 로그인</h3>
+                <span class="close" onclick="closeAdminLoginModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="admin-login-form">
+                    <div class="form-group">
+                        <label for="admin-id">관리자 ID:</label>
+                        <select id="admin-id" style="width: 100%; padding: 12px; border: 2px solid #e9ecef; border-radius: 8px; font-size: 14px;">
+                            <option value="">관리자 선택</option>
+                            <optgroup label="최고 관리자">
+                                <option value="first">전체관리자 (first)</option>
+                                <option value="talk111">토킹스타관리자 (talk111 - 조규상)</option>
+                            </optgroup>
+                            <optgroup label="학원별 관리자">
+                                <option value="AAA">PRESENT 관리자 (AAA)</option>
+                                <option value="BBB">Rekshenglish 관리자 (BBB)</option>
+                                <option value="CCC">Thinkbrain 관리자 (CCC)</option>
+                                <option value="DDD">학원4 관리자 (DDD)</option>
+                                <option value="EEE">학원5 관리자 (EEE)</option>
+                                <option value="FFF">학원6 관리자 (FFF)</option>
+                                <option value="GGG">학원7 관리자 (GGG)</option>
+                                <option value="HHH">학원8 관리자 (HHH)</option>
+                                <option value="III">학원9 관리자 (III)</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="admin-password">비밀번호:</label>
+                        <input type="password" id="admin-password" required style="width: 100%; padding: 12px; border: 2px solid #e9ecef; border-radius: 8px; font-size: 14px;">
+                    </div>
+                    <div style="margin-top: 15px; padding: 10px; background: #f8f9fa; border-radius: 6px; font-size: 12px; color: #6c757d;">
+                        <strong>비밀번호 안내:</strong><br>
+                        • 전체관리자 (first): 9393<br>
+                        • 토킹스타관리자 (talk111): 3578<br>
+                        • 학원별관리자 (AAA~III): 1234
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeAdminLoginModal()">취소</button>
+                <button type="button" class="btn btn-primary" onclick="adminLogin()" style="background: #ff6b35; border-color: #ff6b35;">로그인</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // 학생 데이터를 클라이언트 사이드에서 로드
+    let studentsData = [];
+
+    // 관리자 계정들
+    const ADMIN_ACCOUNTS = {
+        // 전체 관리자
+        'first': {
+            id: 'first',
+            password: '9393',
+            student_name: '전체관리자',
+            Keynumber: 'superadmin',
+            Academy: '전체',
+            Class: 'SuperAdmin',
+            Grade: '전체관리자',
+            level: 'super'
+        },
+        // 토킹스타 관리자
+        'talk111': {
+            id: 'talk111',
+            password: '3578',
+            student_name: '조규상',
+            Keynumber: 'admin',
+            Academy: 'Talkingstar',
+            Class: 'Admin',
+            Grade: '관리자',
+            level: 'talkingstar'
+        },
+        // 학원별 관리자
+        'AAA': {
+            id: 'AAA',
+            password: '1234',
+            student_name: 'PRESENT관리자',
+            Keynumber: 'admin1',
+            Academy: 'PRESENT',
+            Class: 'Admin',
+            Grade: '관리자',
+            level: 'academy'
+        },
+        'BBB': {
+            id: 'BBB',
+            password: '1234',
+            student_name: 'Rekshenglish관리자',
+            Keynumber: 'admin2',
+            Academy: 'Rekshenglish',
+            Class: 'Admin',
+            Grade: '관리자',
+            level: 'academy'
+        },
+        'CCC': {
+            id: 'CCC',
+            password: '1234',
+            student_name: 'Thinkbrain관리자',
+            Keynumber: 'admin3',
+            Academy: 'Thinkbrain',
+            Class: 'Admin',
+            Grade: '관리자',
+            level: 'academy'
+        },
+        'DDD': {
+            id: 'DDD',
+            password: '1234',
+            student_name: '학원4관리자',
+            Keynumber: 'admin4',
+            Academy: '학원4',
+            Class: 'Admin',
+            Grade: '관리자',
+            level: 'academy'
+        },
+        'EEE': {
+            id: 'EEE',
+            password: '1234',
+            student_name: '학원5관리자',
+            Keynumber: 'admin5',
+            Academy: '학원5',
+            Class: 'Admin',
+            Grade: '관리자',
+            level: 'academy'
+        },
+        'FFF': {
+            id: 'FFF',
+            password: '1234',
+            student_name: '학원6관리자',
+            Keynumber: 'admin6',
+            Academy: '학원6',
+            Class: 'Admin',
+            Grade: '관리자',
+            level: 'academy'
+        },
+        'GGG': {
+            id: 'GGG',
+            password: '1234',
+            student_name: '학원7관리자',
+            Keynumber: 'admin7',
+            Academy: '학원7',
+            Class: 'Admin',
+            Grade: '관리자',
+            level: 'academy'
+        },
+        'HHH': {
+            id: 'HHH',
+            password: '1234',
+            student_name: '학원8관리자',
+            Keynumber: 'admin8',
+            Academy: '학원8',
+            Class: 'Admin',
+            Grade: '관리자',
+            level: 'academy'
+        },
+        'III': {
+            id: 'III',
+            password: '1234',
+            student_name: '학원9관리자',
+            Keynumber: 'admin9',
+            Academy: '학원9',
+            Class: 'Admin',
+            Grade: '관리자',
+            level: 'academy'
+        }
+    };
+
+    // 현재 로그인한 사용자 정보
+    let currentUser = null;
+    
+    async function loadStudentsData() {
+        // 서버에서 학생 데이터 로드
+        try {
+            const response = await fetch('http://localhost:4000/api/students');
+            if (response.ok) {
+                studentsData = await response.json();
+                displayStudentsData(); // 데이터 로드 후 화면에 표시
+            } else {
+                console.error('서버에서 데이터를 가져올 수 없습니다.');
+                // 서버가 없으면 로컬 파일에서 로드
+                const fallbackResponse = await fetch('./assets/data/students.json');
+                studentsData = await fallbackResponse.json();
+                displayStudentsData();
+            }
+        } catch (error) {
+            console.error('학생 데이터 로드 실패:', error);
+            // 오류 발생 시 로컬 파일에서 로드 시도
+            try {
+                const fallbackResponse = await fetch('./assets/data/students.json');
+                studentsData = await fallbackResponse.json();
+                displayStudentsData();
+            } catch (fallbackError) {
+                console.error('로컬 파일에서도 데이터 로드 실패:', fallbackError);
+                displayStudentsData(); // 오류 발생 시에도 UI 업데이트
+            }
+        }
+    }
+    
+    // 페이지 로드 시 학생 데이터 로드
+    loadStudentsData();
+
+    // 페이지 로드 시 관리자 UI 업데이트
+    document.addEventListener('DOMContentLoaded', function() {
+        // 이미 관리자로 로그인되어 있는지 확인
+        const isAdminUser = localStorage.getItem('isAdmin') === 'true';
+
+        if (isAdminUser) {
+            // 관리자라면 학생 로그인 폼과 관리 기능 표시
+            document.getElementById('login-type-selection').style.display = 'none';
+            document.getElementById('login-form').style.display = 'block';
+            document.getElementById('student-accounts-section').style.display = 'block';
+            document.getElementById('admin-mode-indicator').style.display = 'block';
+        }
+
+        updateAdminUI();
+
+        // 학원 선택 변경 시 학생 목록 업데이트
+        const academySelect = document.getElementById('academy-select');
+        if (academySelect) {
+            academySelect.addEventListener('change', function() {
+                displayStudentsData();
+            });
+        }
+    });
+
+    // 로그인 타입 선택 화면 표시
+    function showLoginTypeSelection() {
+        document.getElementById('login-type-selection').style.display = 'block';
+        document.getElementById('login-form').style.display = 'none';
+        document.getElementById('admin-login-modal').style.display = 'none';
+        document.getElementById('student-accounts-section').style.display = 'none';
+        document.getElementById('admin-mode-indicator').style.display = 'none';
+
+        // 관리자 상태 초기화 (로그아웃)
+        localStorage.removeItem('isAdmin');
+        localStorage.removeItem('adminLevel');
+        updateAdminUI();
+    }
+
+    // 학생 로그인 폼 표시
+    function showStudentLogin() {
+        document.getElementById('login-type-selection').style.display = 'none';
+        document.getElementById('login-form').style.display = 'block';
+        // 학생 로그인 모드에서도 학생 계정 정보 섹션 표시 (관리 기능은 숨김)
+        document.getElementById('student-accounts-section').style.display = 'block';
+        // 관리자 UI를 학생 모드로 업데이트
+        updateAdminUI();
+        displayStudentsData();
+
+        // 학생 목록 자동으로 펼치기
+        setTimeout(() => {
+            const studentsList = document.getElementById('students-list');
+            const toggleIcon = document.getElementById('toggle-icon');
+            if (studentsList && toggleIcon) {
+                studentsList.style.display = 'block';
+                toggleIcon.textContent = '▲';
+            }
+        }, 200);
+
+        // 아이디 입력 필드에 포커스
+        setTimeout(() => {
+            document.getElementById('name').focus();
+        }, 100);
+    }
+
+    // 관리자 로그인 모달 열기
+    function showAdminLogin() {
+        document.getElementById('admin-login-modal').style.display = 'block';
+        document.getElementById('admin-id').value = '';
+        document.getElementById('admin-password').value = '';
+    }
+
+    // 관리자 로그인 모달 닫기
+    function closeAdminLoginModal() {
+        document.getElementById('admin-login-modal').style.display = 'none';
+        // 로그인 타입 선택 화면으로 돌아가기
+        showLoginTypeSelection();
+    }
+
+    // 관리자 로그인 처리
+    function adminLogin() {
+        const adminId = document.getElementById('admin-id').value;
+        const password = document.getElementById('admin-password').value;
+
+        if (!adminId) {
+            alert('관리자를 선택해주세요.');
+            return;
+        }
+
+        if (!password) {
+            alert('비밀번호를 입력해주세요.');
+            return;
+        }
+
+        const adminAccount = ADMIN_ACCOUNTS[adminId];
+        if (adminAccount && adminAccount.password === password) {
+            // 관리자 로그인 성공
+            localStorage.setItem('name', adminAccount.id);
+            localStorage.setItem('studentName', adminAccount.student_name);
+            localStorage.setItem('number', adminAccount.Keynumber);
+            localStorage.setItem('academy', adminAccount.Academy);
+            localStorage.setItem('class', adminAccount.Class);
+            localStorage.setItem('grade', adminAccount.Grade);
+            localStorage.setItem('isAdmin', 'true');
+            localStorage.setItem('adminLevel', adminAccount.level);
+            localStorage.setItem('activityStartTime', new Date().toISOString());
+
+            // 관리자 로그인 기록
+            const loginLog = {
+                ID: adminAccount.id,
+                number: adminAccount.Keynumber,
+                academy: adminAccount.Academy,
+                class: adminAccount.Class,
+                grade: adminAccount.Grade,
+                loginTime: new Date().toISOString(),
+                action: `${adminAccount.student_name} 관리자 로그인`
+            };
+
+            let loginLogs = JSON.parse(localStorage.getItem('loginLogs') || '[]');
+            loginLogs.push(loginLog);
+            localStorage.setItem('loginLogs', JSON.stringify(loginLogs));
+
+            // 모달 닫기
+            closeAdminLoginModal();
+
+            // 관리자 로그인 시 학생 로그인 폼 표시 및 관리 기능 활성화
+            document.getElementById('login-type-selection').style.display = 'none';
+            document.getElementById('login-form').style.display = 'block';
+            document.getElementById('student-accounts-section').style.display = 'block';
+            document.getElementById('admin-mode-indicator').style.display = 'block';
+
+            // 관리자 UI 업데이트
+            updateAdminUI();
+            displayStudentsData();
+
+            // 관리자 환영 메시지
+            showAdminWelcomeMessage(adminAccount);
+
+            // 학생 목록 자동으로 펼치기
+            const studentsList = document.getElementById('students-list');
+            const toggleIcon = document.getElementById('toggle-icon');
+            if (studentsList.style.display === 'none') {
+                studentsList.style.display = 'block';
+                toggleIcon.textContent = '▲';
+            }
+
+            // 관리자 로그인 후 페이지 이동하지 않고 현재 페이지에서 관리 기능 사용
+        } else {
+            alert('비밀번호가 올바르지 않습니다.');
+        }
+    }
+
+    // 관리자 환영 메시지 표시
+    function showAdminWelcomeMessage(adminAccount) {
+        // 기존 환영 메시지가 있으면 제거
+        const existingMessage = document.getElementById('admin-welcome-message');
+        if (existingMessage) {
+            existingMessage.remove();
+        }
+
+        // 환영 메시지 생성
+        const welcomeMessage = document.createElement('div');
+        welcomeMessage.id = 'admin-welcome-message';
+        welcomeMessage.style.cssText = `
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+            z-index: 1001;
+            font-weight: 600;
+            animation: slideDown 0.5s ease;
+        `;
+
+        let levelText = '';
+        if (adminAccount.level === 'super') {
+            levelText = '🌟 전체관리자';
+        } else if (adminAccount.level === 'talkingstar') {
+            levelText = '🏆 토킹스타관리자';
+        } else {
+            levelText = `🏫 ${adminAccount.Academy} 관리자`;
+        }
+
+        welcomeMessage.innerHTML = `
+            <div style="text-align: center;">
+                <div style="font-size: 18px; margin-bottom: 5px;">${levelText}</div>
+                <div style="font-size: 14px;">${adminAccount.student_name}님 환영합니다!</div>
+                <div style="font-size: 12px; opacity: 0.9; margin-top: 5px;">
+                    🔧 학생 관리 기능: ➕추가 ✏️수정 🗑️삭제 가능
+                </div>
+            </div>
+        `;
+
+        // 페이지에 추가
+        document.body.appendChild(welcomeMessage);
+
+        // 3초 후 자동 제거
+        setTimeout(() => {
+            if (welcomeMessage) {
+                welcomeMessage.style.animation = 'slideUp 0.5s ease';
+                setTimeout(() => {
+                    if (welcomeMessage.parentNode) {
+                        welcomeMessage.remove();
+                    }
+                }, 500);
+            }
+        }, 3000);
+    }
+
+    // 펼치기/닫기 기능
+    function toggleStudentsList() {
+        const studentsList = document.getElementById('students-list');
+        const toggleIcon = document.getElementById('toggle-icon');
+
+        if (studentsList.style.display === 'none') {
+            studentsList.style.display = 'block';
+            toggleIcon.textContent = '▲';
+        } else {
+            studentsList.style.display = 'none';
+            toggleIcon.textContent = '▼';
+        }
+    }
+
+    // 학생 데이터를 화면에 표시하는 함수
+    function displayStudentsData() {
+        const container = document.getElementById('students-container');
+        const countElement = document.getElementById('student-count');
+
+        if (studentsData.length === 0) {
+            container.innerHTML = '<div style="text-align: center; color: #dc3545;">학생 데이터를 불러올 수 없습니다.</div>';
+            countElement.textContent = '0명';
+            return;
+        }
+
+        // 선택된 학원 확인
+        const selectedAcademy = document.getElementById('academy-select').value;
+
+        // 선택된 학원에 해당하는 학생들만 필터링
+        const filteredStudents = studentsData.filter(student => student.Academy === selectedAcademy);
+
+        if (filteredStudents.length === 0) {
+            container.innerHTML = `<div style="text-align: center; color: #6c757d;">선택한 학원(${selectedAcademy})에 등록된 학생이 없습니다.</div>`;
+            countElement.textContent = '0명';
+            return;
+        }
+
+        // 관리자 여부 및 권한 확인
+        const isAdminUser = localStorage.getItem('isAdmin') === 'true';
+        const adminLevel = localStorage.getItem('adminLevel');
+        const userAcademy = localStorage.getItem('academy');
+
+        let html = '';
+        filteredStudents.forEach((student, index) => {
+            // 원본 배열에서의 인덱스 찾기
+            const originalIndex = studentsData.findIndex(s => s.id === student.id);
+
+            // 편집 권한 확인
+            let canEdit = false;
+            if (isAdminUser) {
+                if (adminLevel === 'super' || adminLevel === 'talkingstar') {
+                    canEdit = true; // 전체관리자와 토킹스타 관리자는 모든 학생 편집 가능
+                } else if (adminLevel === 'academy') {
+                    canEdit = student.Academy === userAcademy; // 학원 관리자는 자신 학원 학생만 편집 가능
+                }
+            }
+
+            const editButton = canEdit ?
+                `<button class="edit-btn" onclick="openEditStudentModal(${originalIndex}); event.stopPropagation();" title="학생 정보 수정">
+                    ✏️
+                </button>` : '';
+
+            // 모든 사용자에게 클릭 로그인 기능 활성화
+            const clickEvent = `onclick="loginAsStudent(${originalIndex})"`;
+            const clickableClass = 'clickable';
+            const titleText = `title="클릭하여 ${student.student_name}으로 로그인"`;
+
+            html += `
+                <div class="student-item ${clickableClass}" ${clickEvent} ${titleText}>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <span class="student-id">ID: ${student.id}</span>
+                            <span style="margin: 0 10px;">|</span>
+                            <span class="student-password">PW: ${student.password}</span>
+                            <span style="margin: 0 10px;">|</span>
+                            <span style="font-weight: bold; color: #28a745;">${student.student_name}</span>
+                        </div>
+                        ${editButton}
+                    </div>
+                    <div class="student-info">
+                        ${student.Class} - ${student.Grade}학년 - ${student.Academy}
+                    </div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+        countElement.textContent = `${filteredStudents.length}명`;
+
+        // 정보 메시지 업데이트
+        const infoNote = document.getElementById('info-note');
+        if (isAdminUser) {
+            const adminLevel = localStorage.getItem('adminLevel');
+            let adminMessage = '';
+            if (adminLevel === 'super') {
+                adminMessage = '🌟 전체관리자 모드: 모든 학원의 학생을 관리할 수 있습니다. ➕추가 ✏️수정 🗑️삭제 📚대량추가';
+            } else if (adminLevel === 'talkingstar') {
+                adminMessage = '🏆 토킹스타관리자 모드: 토킹스타 학생을 관리할 수 있습니다. ➕추가 ✏️수정 🗑️삭제 📚대량추가';
+            } else {
+                const userAcademy = localStorage.getItem('academy');
+                adminMessage = `🏫 ${userAcademy} 관리자 모드: ${userAcademy} 학생을 관리할 수 있습니다. ➕추가 ✏️수정 🗑️삭제`;
+            }
+            infoNote.innerHTML = adminMessage;
+        } else {
+            infoNote.innerHTML = '👆 학생 계정을 클릭하여 바로 로그인하거나, 위에서 ID/비밀번호를 입력해 주세요.';
+        }
+
+        // 관리자일 경우 추가 버튼 표시
+        updateAdminUI();
+    }
+
+    // 관리자 UI 업데이트
+    function updateAdminUI() {
+        const isAdminUser = localStorage.getItem('isAdmin') === 'true';
+        const adminLevel = localStorage.getItem('adminLevel');
+        const adminStatus = document.getElementById('admin-status');
+        const normalLogoutBtn = document.getElementById('normal-logout-btn');
+        const addButton = document.getElementById('add-student-btn');
+        const bulkAddButton = document.getElementById('bulk-add-btn');
+
+        // 관리자 상태 표시
+        if (isAdminUser) {
+            const adminName = localStorage.getItem('studentName');
+            const adminAcademy = localStorage.getItem('academy');
+
+            let levelText = '';
+            if (adminLevel === 'super') {
+                levelText = '🌟 전체관리자';
+            } else if (adminLevel === 'talkingstar') {
+                levelText = '🏆 토킹스타관리자';
+            } else {
+                levelText = `🏫 ${adminAcademy} 관리자`;
+            }
+
+            document.getElementById('admin-level-text').textContent = levelText;
+            document.getElementById('admin-name-text').textContent = adminName;
+
+            adminStatus.style.display = 'block';
+            normalLogoutBtn.style.display = 'none';
+        } else {
+            adminStatus.style.display = 'none';
+            normalLogoutBtn.style.display = 'block';
+        }
+
+        // 관리자 기능 버튼
+        if (addButton) {
+            addButton.style.display = isAdminUser ? 'flex' : 'none';
+        }
+        if (bulkAddButton) {
+            // 대량추가는 전체관리자와 토킹스타 관리자만 가능
+            const canBulkAdd = isAdminUser && (adminLevel === 'super' || adminLevel === 'talkingstar');
+            bulkAddButton.style.display = canBulkAdd ? 'flex' : 'none';
+        }
+    }
+
+    // 현재 편집 중인 학생 인덱스
+    let currentEditingIndex = -1;
+
+    // 학생 클릭으로 로그인
+    function loginAsStudent(index) {
+        const student = studentsData[index];
+
+        // 로그인 처리
+        localStorage.setItem('name', student.id);
+        localStorage.setItem('studentName', student.id);
+        localStorage.setItem('number', student.Keynumber);
+        localStorage.setItem('academy', student.Academy);
+        localStorage.setItem('class', student.Class);
+        localStorage.setItem('grade', student.Grade);
+        localStorage.setItem('isAdmin', 'false');
+        localStorage.setItem('activityStartTime', new Date().toISOString());
+
+        // 로그인 기록 저장
+        const loginLog = {
+            ID: student.id,
+            number: student.Keynumber,
+            academy: student.Academy,
+            class: student.Class,
+            grade: student.Grade,
+            loginTime: new Date().toISOString(),
+            action: "클릭 로그인"
+        };
+
+        let loginLogs = JSON.parse(localStorage.getItem('loginLogs') || '[]');
+        loginLogs.push(loginLog);
+        localStorage.setItem('loginLogs', JSON.stringify(loginLogs));
+
+        // 페이지 이동
+        window.location.href = 'chapt.html';
+    }
+
+    // 새 학생 추가 모달 열기
+    function openAddStudentModal() {
+        // 관리자 권한 확인
+        if (localStorage.getItem('isAdmin') !== 'true') {
+            alert('관리자만 학생을 추가할 수 있습니다.');
+            return;
+        }
+
+        const adminLevel = localStorage.getItem('adminLevel');
+        const userAcademy = localStorage.getItem('academy');
+
+        currentEditingIndex = -1;
+        document.getElementById('modal-title').textContent = '새 학생 추가';
+        document.getElementById('delete-btn').style.display = 'none';
+        clearStudentForm();
+        generateNewStudentDefaults();
+
+        // 학원별 관리자는 자신의 학원으로 제한
+        if (adminLevel === 'academy') {
+            document.getElementById('student-academy').value = userAcademy;
+            document.getElementById('student-academy').disabled = true;
+        } else {
+            document.getElementById('student-academy').disabled = false;
+        }
+
+        document.getElementById('student-modal').style.display = 'block';
+    }
+
+    // 학생 편집 모달 열기
+    function openEditStudentModal(index) {
+        // 관리자 권한 확인
+        if (localStorage.getItem('isAdmin') !== 'true') {
+            alert('관리자만 학생 정보를 수정할 수 있습니다.');
+            return;
+        }
+
+        const adminLevel = localStorage.getItem('adminLevel');
+        const userAcademy = localStorage.getItem('academy');
+        const student = studentsData[index];
+
+        // 학원별 관리자는 자신의 학원 학생만 편집 가능
+        if (adminLevel === 'academy' && student.Academy !== userAcademy) {
+            alert('자신의 학원 학생만 편집할 수 있습니다.');
+            return;
+        }
+
+        currentEditingIndex = index;
+        document.getElementById('modal-title').textContent = '학생 정보 수정';
+        document.getElementById('delete-btn').style.display = 'inline-block';
+        fillStudentForm(student);
+
+        // 학원별 관리자는 학원 변경 불가
+        if (adminLevel === 'academy') {
+            document.getElementById('student-academy').disabled = true;
+        } else {
+            document.getElementById('student-academy').disabled = false;
+        }
+
+        document.getElementById('student-modal').style.display = 'block';
+    }
+
+    // 모달 닫기
+    function closeStudentModal() {
+        document.getElementById('student-modal').style.display = 'none';
+        clearStudentForm();
+    }
+
+    // 폼 초기화
+    function clearStudentForm() {
+        document.getElementById('student-form').reset();
+    }
+
+    // 새 학생을 위한 기본값 생성
+    function generateNewStudentDefaults() {
+        const nextIndex = studentsData.length + 1;
+        const nextId = `talk${String(nextIndex).padStart(3, '0')}`;
+        const nextKeynumber = `a${String(nextIndex).padStart(3, '0')}`;
+        const today = new Date().toISOString().split('T')[0];
+
+        document.getElementById('student-id').value = nextId;
+        document.getElementById('student-keynumber').value = nextKeynumber;
+        document.getElementById('student-academy').value = 'Talkingstar'; // 기본값으로 Talkingstar 선택
+        document.getElementById('student-startday').value = today;
+    }
+
+    // 폼에 학생 데이터 채우기
+    function fillStudentForm(student) {
+        document.getElementById('student-id').value = student.id || '';
+        document.getElementById('student-password').value = student.password || '';
+        document.getElementById('student-name').value = student.student_name || '';
+        document.getElementById('english-name').value = student.English_name || '';
+        document.getElementById('student-class').value = student.Class || '';
+        document.getElementById('student-grade').value = student.Grade || '';
+        document.getElementById('student-academy').value = student.Academy || '';
+        document.getElementById('student-phone').value = student.Phonnumber || '';
+        document.getElementById('student-keynumber').value = student.Keynumber || '';
+        document.getElementById('student-startday').value = student.StartDay || '';
+    }
+
+    // 학생 저장
+    function saveStudent() {
+        const form = document.getElementById('student-form');
+        const formData = new FormData(form);
+
+        // 필수 필드 검증
+        const requiredFields = ['id', 'password', 'student_name', 'Class', 'Grade', 'Academy'];
+        for (let field of requiredFields) {
+            if (!formData.get(field)) {
+                alert(`${getFieldLabel(field)}을(를) 입력해주세요.`);
+                return;
+            }
+        }
+
+        // ID 중복 검사 (새 학생 추가 시 또는 ID가 변경된 경우)
+        const newId = formData.get('id');
+        const existingIndex = studentsData.findIndex(s => s.id === newId);
+        if (existingIndex !== -1 && existingIndex !== currentEditingIndex) {
+            alert('이미 존재하는 ID입니다.');
+            return;
+        }
+
+        // 학생 객체 생성
+        const studentData = {
+            id: formData.get('id'),
+            index: currentEditingIndex === -1 ? studentsData.length + 1 : studentsData[currentEditingIndex].index,
+            Keynumber: formData.get('Keynumber'),
+            Academy: formData.get('Academy'),
+            A_and_P: `${formData.get('Academy')}_${formData.get('Keynumber')}`,
+            English_name: formData.get('English_name') || '',
+            student_name: formData.get('student_name'),
+            tag: currentEditingIndex === -1 ? String((studentsData.length % 9) + 1) : studentsData[currentEditingIndex].tag,
+            password: formData.get('password'),
+            Class: formData.get('Class'),
+            TOP: getTopByClass(formData.get('Class')),
+            Grade: formData.get('Grade'),
+            Phonnumber: formData.get('Phonnumber') || '010--',
+            Phonnumber2: '010--',
+            StartDay: formData.get('StartDay') || '',
+            Total: 0
+        };
+
+        if (currentEditingIndex === -1) {
+            // 새 학생 추가
+            studentsData.push(studentData);
+            alert(`✅ 새 학생이 추가되었습니다!\n\n📝 이름: ${studentData.student_name}\n🆔 ID: ${studentData.id}\n🔑 비밀번호: ${studentData.password}\n🏫 학원: ${studentData.Academy}`);
+        } else {
+            // 기존 학생 수정
+            studentsData[currentEditingIndex] = studentData;
+            alert(`✅ 학생 정보가 수정되었습니다!\n\n📝 이름: ${studentData.student_name}\n🆔 ID: ${studentData.id}\n🔑 비밀번호: ${studentData.password}\n🏫 학원: ${studentData.Academy}`);
+        }
+
+        displayStudentsData();
+        closeStudentModal();
+        saveStudentsData();
+    }
+
+    // 학생 삭제
+    function deleteStudent() {
+        if (currentEditingIndex === -1) return;
+
+        const student = studentsData[currentEditingIndex];
+        if (confirm(`⚠️ 경고: ${student.student_name} (ID: ${student.id}) 학생을 완전히 삭제하시겠습니까?\n\n이 작업은 되돌릴 수 없습니다.`)) {
+            const deletedStudentName = student.student_name;
+            const deletedStudentId = student.id;
+
+            studentsData.splice(currentEditingIndex, 1);
+            // 인덱스 재정렬
+            studentsData.forEach((student, index) => {
+                student.index = index + 1;
+            });
+            displayStudentsData();
+            closeStudentModal();
+            saveStudentsData();
+            alert(`✅ ${deletedStudentName} (ID: ${deletedStudentId}) 학생이 삭제되었습니다.`);
+        }
+    }
+
+    // 필드 라벨 반환
+    function getFieldLabel(field) {
+        const labels = {
+            'id': 'ID',
+            'password': '비밀번호',
+            'student_name': '학생 이름',
+            'Class': '반',
+            'Grade': '학년',
+            'Academy': '학원'
+        };
+        return labels[field] || field;
+    }
+
+    // 반에 따른 TOP 값 결정
+    function getTopByClass(className) {
+        if (className.includes('Beginer') || className.includes('basic')) {
+            return 'ELMEN';
+        } else if (className.includes('inter') || className.includes('advence')) {
+            return 'MID';
+        }
+        return 'ELMEN';
+    }
+
+    // 로컬스토리지에 학생 데이터 저장
+    async function saveStudentsData() {
+        try {
+            const response = await fetch('http://localhost:4000/api/students', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(studentsData)
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                console.log('학생 데이터가 서버에 저장되었습니다:', result.message);
+            } else {
+                console.error('서버에 데이터 저장 실패');
+                // 서버 저장 실패 시 로컬스토리지에 백업
+                localStorage.setItem('studentsData', JSON.stringify(studentsData));
+                console.log('로컬스토리지에 백업 저장되었습니다.');
+            }
+        } catch (error) {
+            console.error('학생 데이터 저장 실패:', error);
+            // 오류 발생 시 로컬스토리지에 백업
+            localStorage.setItem('studentsData', JSON.stringify(studentsData));
+            console.log('로컬스토리지에 백업 저장되었습니다.');
+        }
+    }
+
+    // 로컬스토리지에서 학생 데이터 불러오기
+    function loadStudentsFromLocalStorage() {
+        try {
+            const saved = localStorage.getItem('studentsData');
+            if (saved) {
+                const parsedData = JSON.parse(saved);
+                if (Array.isArray(parsedData) && parsedData.length > 0) {
+                    studentsData = parsedData;
+                    displayStudentsData();
+                    console.log('로컬스토리지에서 학생 데이터를 불러왔습니다.');
+                    return true;
+                }
+            }
+        } catch (error) {
+            console.error('로컬스토리지 데이터 로드 실패:', error);
+        }
+        return false;
+    }
+
+    // 900명의 학생 데이터 생성 (학원1~9, 각 100명)
+    function generateStudentsForAcademies() {
+        const newStudents = [];
+        const globalIndex = studentsData.length + 1; // 전체 인덱스용
+
+        // 한국 성씨와 이름
+        const surnames = ['김', '이', '박', '최', '정', '강', '조', '윤', '장', '임', '한', '오', '서', '신', '권', '황', '안', '송', '류', '전'];
+        const givenNames = ['민준', '서준', '도윤', '예준', '시우', '하준', '주원', '지호', '지후', '준서', '준우', '현우', '도현', '건우', '우진', '선우', '연우', '정우', '승우', '민재',
+                           '서윤', '서현', '지우', '서진', '지유', '하은', '예은', '지민', '채원', '수빈', '소율', '지원', '예린', '다은', '시은', '하린', '예원', '서영', '지안', '채은'];
+
+        // 반 목록
+        const classes = ['Beginer_B', 'basic_A', 'basic_B', 'inter_A', 'inter_B', 'advence_A', 'advence_B'];
+
+        // 학년 목록
+        const grades = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
+
+        let globalStudentIndex = globalIndex;
+
+        for (let academy = 1; academy <= 9; academy++) {
+            let academyName;
+            if (academy === 1) {
+                academyName = 'PRESENT';
+            } else if (academy === 2) {
+                academyName = 'Rekshenglish';
+            } else if (academy === 3) {
+                academyName = 'Thinkbrain';
+            } else {
+                academyName = `학원${academy}`;
+            }
+            // 학원별 알파벳 코드 (A=1, B=2, C=3, ...)
+            const academyCode = String.fromCharCode(64 + academy); // A, B, C, D, E, F, G, H, I
+
+            for (let i = 1; i <= 100; i++) {
+                const randomSurname = surnames[Math.floor(Math.random() * surnames.length)];
+                const randomGivenName = givenNames[Math.floor(Math.random() * givenNames.length)];
+                const studentName = randomSurname + randomGivenName;
+
+                const randomClass = classes[Math.floor(Math.random() * classes.length)];
+                const randomGrade = grades[Math.floor(Math.random() * grades.length)];
+
+                // 4자리 랜덤 비밀번호 생성
+                const password = String(Math.floor(1000 + Math.random() * 9000));
+
+                // 전화번호 생성 (010-XXXX-XXXX)
+                const phoneMiddle = String(Math.floor(1000 + Math.random() * 9000));
+                const phoneLast = String(Math.floor(1000 + Math.random() * 9000));
+                const phoneNumber = `010-${phoneMiddle}-${phoneLast}`;
+
+                // TOP 값 결정
+                const topValue = (randomClass.includes('Beginer') || randomClass.includes('basic')) ? 'ELMEN' : 'MID';
+
+                // 학원별 ID 생성: A111, A112, ..., B111, B112, ...
+                const academyStudentNumber = 110 + i; // 111부터 시작
+                const studentId = `${academyCode}${academyStudentNumber}`;
+
+                const student = {
+                    id: studentId,
+                    index: globalStudentIndex,
+                    Keynumber: `${academyCode.toLowerCase()}${String(academyStudentNumber).padStart(3, '0')}`,
+                    Academy: academyName,
+                    A_and_P: `${academyName}_${academyCode.toLowerCase()}${String(academyStudentNumber).padStart(3, '0')}`,
+                    English_name: `Student ${academyCode}${academyStudentNumber}`,
+                    student_name: studentName,
+                    tag: String((globalStudentIndex % 9) + 1),
+                    password: password,
+                    Class: randomClass,
+                    TOP: topValue,
+                    Grade: randomGrade,
+                    Phonnumber: phoneNumber,
+                    Phonnumber2: "010--",
+                    StartDay: "2025-01-01",
+                    Total: 0
+                };
+
+                newStudents.push(student);
+                globalStudentIndex++;
+            }
+        }
+
+        return newStudents;
+    }
+
+    // 900명의 학생을 추가하는 함수
+    function addNewStudents() {
+        const adminLevel = localStorage.getItem('adminLevel');
+
+        // 전체관리자와 토킹스타 관리자만 대량추가 가능
+        if (adminLevel !== 'super' && adminLevel !== 'talkingstar') {
+            alert('전체관리자 또는 토킹스타 관리자만 대량추가를 할 수 있습니다.');
+            return;
+        }
+
+        if (confirm('📚 대량 추가 확인\n\nPRESENT, Rekshenglish, Thinkbrain, 학원4~9에 각각 100명씩, 총 900명의 학생을 추가하시겠습니까?\n\n⚠️ 이 작업은 시간이 걸릴 수 있습니다.')) {
+            const newStudents = generateStudentsForAcademies();
+            studentsData = studentsData.concat(newStudents);
+
+            displayStudentsData();
+            saveStudentsData();
+
+            alert(`✅ 대량 추가 완료!\n\n${newStudents.length}명의 학생이 성공적으로 추가되었습니다.\n\n📊 학원별 배치:\n• PRESENT, Rekshenglish, Thinkbrain, 학원4~9: 각각 100명씩`);
+        }
+    }
+
+    // 토킹스타 학원에 100명 학생 추가 함수
+    function generateTalkingstarStudents() {
+        const newStudents = [];
+        const startIndex = studentsData.length + 1; // 기존 학생 다음 번호부터 시작
+
+        // 한국 성씨와 이름
+        const surnames = ['김', '이', '박', '최', '정', '강', '조', '윤', '장', '임', '한', '오', '서', '신', '권', '황', '안', '송', '류', '전', '홍', '문', '손', '배', '백', '허', '유', '남', '심', '노'];
+        const givenNames = ['민준', '서준', '도윤', '예준', '시우', '하준', '주원', '지호', '지후', '준서', '준우', '현우', '도현', '건우', '우진', '선우', '연우', '정우', '승우', '민재',
+                           '서윤', '서현', '지우', '서진', '지유', '하은', '예은', '지민', '채원', '수빈', '소율', '지원', '예린', '다은', '시은', '하린', '예원', '서영', '지안', '채은',
+                           '수아', '지율', '서아', '예나', '유나', '채윤', '은서', '가은', '나은', '윤서', '다연', '예서', '소은', '수민', '지원', '하율', '서우', '예찬', '유찬', '도영'];
+
+        // 반 목록
+        const classes = ['Beginer_B', 'basic_A', 'basic_B', 'inter_A', 'inter_B', 'advence_A', 'advence_B'];
+
+        // 학년 목록
+        const grades = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
+
+        for (let i = 1; i <= 100; i++) {
+            const randomSurname = surnames[Math.floor(Math.random() * surnames.length)];
+            const randomGivenName = givenNames[Math.floor(Math.random() * givenNames.length)];
+            const studentName = randomSurname + randomGivenName;
+
+            const randomClass = classes[Math.floor(Math.random() * classes.length)];
+            const randomGrade = grades[Math.floor(Math.random() * grades.length)];
+
+            // 4자리 랜덤 비밀번호 생성
+            const password = String(Math.floor(1000 + Math.random() * 9000));
+
+            // 전화번호 생성 (010-XXXX-XXXX)
+            const phoneMiddle = String(Math.floor(1000 + Math.random() * 9000));
+            const phoneLast = String(Math.floor(1000 + Math.random() * 9000));
+            const phoneNumber = `010-${phoneMiddle}-${phoneLast}`;
+
+            // TOP 값 결정
+            const topValue = (randomClass.includes('Beginer') || randomClass.includes('basic')) ? 'ELMEN' : 'MID';
+
+            // 토킹스타 학생 ID: talk068부터 시작하되, 기존과 중복되지 않도록 처리
+            const studentIndex = startIndex + i - 1;
+            const studentId = `talk${String(studentIndex).padStart(3, '0')}`;
+
+            const student = {
+                id: studentId,
+                index: studentIndex,
+                Keynumber: `t${String(studentIndex).padStart(3, '0')}`,
+                Academy: "Talkingstar",
+                A_and_P: `Talkingstar_t${String(studentIndex).padStart(3, '0')}`,
+                English_name: `Student ${studentId}`,
+                student_name: studentName,
+                tag: String((studentIndex % 9) + 1),
+                password: password,
+                Class: randomClass,
+                TOP: topValue,
+                Grade: randomGrade,
+                Phonnumber: phoneNumber,
+                Phonnumber2: "010--",
+                StartDay: "2025-01-01",
+                Total: 0
+            };
+
+            newStudents.push(student);
+        }
+
+        return newStudents;
+    }
+
+    // 토킹스타 학생 100명 추가 함수
+    function addTalkingstarStudents() {
+        if (confirm('토킹스타 학원에 100명의 학생을 추가하시겠습니까?')) {
+            const newStudents = generateTalkingstarStudents();
+            studentsData = studentsData.concat(newStudents);
+
+            displayStudentsData();
+            saveStudentsData();
+
+            alert(`토킹스타 학원에 ${newStudents.length}명의 학생이 추가되었습니다!`);
+        }
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const name = document.getElementById('name').value.trim();
+        const password = document.getElementById('password').value;
+        const errorMsg = document.getElementById('error-message');
+        
+        try {
+            // 관리자 계정 확인
+            const adminAccount = ADMIN_ACCOUNTS[name];
+            if (adminAccount && adminAccount.password === password) {
+                // 관리자 로그인 성공
+                localStorage.setItem('name', adminAccount.id);
+                localStorage.setItem('studentName', adminAccount.student_name);
+                localStorage.setItem('number', adminAccount.Keynumber);
+                localStorage.setItem('academy', adminAccount.Academy);
+                localStorage.setItem('class', adminAccount.Class);
+                localStorage.setItem('grade', adminAccount.Grade);
+                localStorage.setItem('isAdmin', 'true');
+                localStorage.setItem('adminLevel', adminAccount.level);
+                localStorage.setItem('activityStartTime', new Date().toISOString());
+
+                // 관리자 로그인 기록
+                const loginLog = {
+                    ID: adminAccount.id,
+                    number: adminAccount.Keynumber,
+                    academy: adminAccount.Academy,
+                    class: adminAccount.Class,
+                    grade: adminAccount.Grade,
+                    loginTime: new Date().toISOString(),
+                    action: `${adminAccount.student_name} 로그인`
+                };
+
+                let loginLogs = JSON.parse(localStorage.getItem('loginLogs') || '[]');
+                loginLogs.push(loginLog);
+                localStorage.setItem('loginLogs', JSON.stringify(loginLogs));
+
+                // 관리자 로그인 시 학생 계정 정보 섹션 표시 및 관리 기능 활성화
+                document.getElementById('student-accounts-section').style.display = 'block';
+                document.getElementById('admin-mode-indicator').style.display = 'block';
+                updateAdminUI();
+                displayStudentsData();
+
+                // 관리자 환영 메시지 표시
+                showAdminWelcomeMessage(adminAccount);
+
+                // 학생 목록 자동으로 펼치기
+                setTimeout(() => {
+                    const studentsList = document.getElementById('students-list');
+                    const toggleIcon = document.getElementById('toggle-icon');
+                    if (studentsList && toggleIcon) {
+                        studentsList.style.display = 'block';
+                        toggleIcon.textContent = '▲';
+                    }
+                }, 200);
+
+                return;
+            }
+
+            // 일반 학생 계정 확인
+            const student = studentsData.find(s => s.id === name && s.password === password);
+
+            if (student) {
+                // 로그인 성공 시 이름, 번호, 반, 학년, 학원명 저장 (키 통일)
+                localStorage.setItem('name', student.id);
+                localStorage.setItem('studentName', student.id); // 사용자명으로 ID 저장
+                localStorage.setItem('number', student.Keynumber);
+                localStorage.setItem('academy', student.Academy);
+                localStorage.setItem('class', student.Class);
+                localStorage.setItem('grade', student.Grade);
+                localStorage.setItem('isAdmin', 'false');
+                localStorage.setItem('activityStartTime', new Date().toISOString());
+
+                // 로그인 기록을 localStorage에 저장
+                const loginLog = {
+                    ID: student.id,
+                    number: student.Keynumber,
+                    academy: student.Academy,
+                    class: student.Class,
+                    grade: student.Grade,
+                    loginTime: new Date().toISOString(),
+                    action: "로그인"
+                };
+
+                // 기존 로그인 기록 가져오기
+                let loginLogs = JSON.parse(localStorage.getItem('loginLogs') || '[]');
+                loginLogs.push(loginLog);
+                localStorage.setItem('loginLogs', JSON.stringify(loginLogs));
+
+                // 일반 학생은 chapt.html로 이동
+                window.location.href = 'chapt.html';
+            } else {
+                errorMsg.textContent = '이름 또는 비밀번호가 올바르지 않습니다.';
+                errorMsg.style.display = 'block';
+            }
+        } catch (err) {
+            errorMsg.textContent = '학생 데이터 파일을 불러올 수 없습니다.';
+            errorMsg.style.display = 'block';
+        }
+    });
+    // 아래 코드는 localStorage에 저장된 academy, class, grade 값을
+    // 서버에서 사용하는 필드명(소문자)으로 맞추기 위해, 
+    // 로그인 성공 시 저장된 값이 대소문자 혼용일 경우에도 항상 소문자 키로도 저장되도록 보정합니다.
+    // (예: Academy → academy, Class → class, Grade → grade)
+    document.getElementById('login-form').addEventListener('submit', function() {
+        // 로그인 성공 후에만 실행되도록 setTimeout으로 약간 지연
+        setTimeout(function() {
+            // 기존 대소문자 혼용 키 값이 있으면 소문자 키로도 저장
+            
+            if (localStorage.getItem('Academy')) {
+                localStorage.setItem('academy', localStorage.getItem('Academy'));
+            }
+            if (localStorage.getItem('Class')) {
+                localStorage.setItem('class', localStorage.getItem('Class'));
+            }
+            if (localStorage.getItem('Grade')) {
+                localStorage.setItem('grade', localStorage.getItem('Grade'));
+            }
+        }, 100);
+    });
+
+    function saveActivity(name, action) {
+        const activityLog = {
+            name: localStorage.getItem('name') || '',
+            number: localStorage.getItem('number') || '',
+            academy: localStorage.getItem('academy') || '',
+            class: localStorage.getItem('class') || '',
+            grade: localStorage.getItem('grade') || '',
+            action: action,
+            time: new Date().toISOString()
+        };
+        
+        // 기존 활동 기록 가져오기
+        let activityLogs = JSON.parse(localStorage.getItem('activityLogs') || '[]');
+        activityLogs.push(activityLog);
+        localStorage.setItem('activityLogs', JSON.stringify(activityLogs));
+    }
+
+    // 로그아웃 버튼 동작
+    document.addEventListener('DOMContentLoaded', function() {
+        const logoutBtn = document.getElementById('logout-btn');
+        const normalLogoutBtn = document.getElementById('normal-logout-btn');
+
+        // 관리자 로그아웃
+        if (logoutBtn) {
+            logoutBtn.onclick = function() {
+                const name = localStorage.getItem('name') || '';
+                const number = localStorage.getItem('number') || '';
+                const academy = localStorage.getItem('academy') || '';
+                const className = localStorage.getItem('class') || '';
+                const grade = localStorage.getItem('grade') || '';
+                const loginTime = localStorage.getItem('activityStartTime');
+                const startTime = loginTime;
+                const endTime = new Date().toISOString();
+                const tryScore = localStorage.getItem('tryScore') || null;
+                const totalScore = localStorage.getItem('totalScore') || null;
+                if (!name) {
+                    alert('로그인 후 이용해 주세요!');
+                    return;
+                }
+                
+                // 로그아웃 기록을 localStorage에 저장
+                const logoutLog = {
+                    name: name,
+                    number: number,
+                    academy: academy,
+                    class: className,
+                    grade: grade,
+                    loginTime: loginTime,
+                    startTime: startTime,
+                    endTime: endTime,
+                    tryScore: tryScore,
+                    totalScore: totalScore,
+                    action: "로그아웃",
+                    time: endTime
+                };
+                
+                // 기존 활동 기록 가져오기
+                let activityLogs = JSON.parse(localStorage.getItem('activityLogs') || '[]');
+                activityLogs.push(logoutLog);
+                localStorage.setItem('activityLogs', JSON.stringify(activityLogs));
+                
+                window.location.href = "chapt.html";
+            };
+        }
+
+        // 일반 사용자 로그아웃
+        if (normalLogoutBtn) {
+            normalLogoutBtn.onclick = function() {
+                const name = localStorage.getItem('name') || '';
+                const number = localStorage.getItem('number') || '';
+                const academy = localStorage.getItem('academy') || '';
+                const className = localStorage.getItem('class') || '';
+                const grade = localStorage.getItem('grade') || '';
+                const loginTime = localStorage.getItem('activityStartTime');
+                const startTime = loginTime;
+                const endTime = new Date().toISOString();
+                const tryScore = localStorage.getItem('tryScore') || null;
+                const totalScore = localStorage.getItem('totalScore') || null;
+                if (!name) {
+                    alert('로그인 후 이용해 주세요!');
+                    return;
+                }
+
+                // 로그아웃 기록을 localStorage에 저장
+                const logoutLog = {
+                    name: name,
+                    number: number,
+                    academy: academy,
+                    class: className,
+                    grade: grade,
+                    loginTime: loginTime,
+                    startTime: startTime,
+                    endTime: endTime,
+                    tryScore: tryScore,
+                    totalScore: totalScore,
+                    action: "로그아웃",
+                    time: endTime
+                };
+
+                // 기존 활동 기록 가져오기
+                let activityLogs = JSON.parse(localStorage.getItem('activityLogs') || '[]');
+                activityLogs.push(logoutLog);
+                localStorage.setItem('activityLogs', JSON.stringify(activityLogs));
+
+                window.location.href = "chapt.html";
+            };
+        }
+    });
+
+    function setImageOrBlank(box, imgPath) {
+        box.innerHTML = "";
+        box.style.background = "#fff";
+        box.style.display = "flex";
+        box.style.alignItems = "center";
+        box.style.justifyContent = "center";
+        if (imgPath) {
+            const img = document.createElement('img');
+            img.src = imgPath;
+            img.alt = "";
+            img.style.maxWidth = "100%";
+            img.style.maxHeight = "100%";
+            img.style.display = "block";
+            img.onerror = function() {
+                if (this.parentNode) this.parentNode.removeChild(this);
+            };
+            box.appendChild(img);
+        }
+        // 값이 없으면 아무것도 append하지 않음 (흰색만 보임)
+    }
+    </script>
+</body>
+</html>

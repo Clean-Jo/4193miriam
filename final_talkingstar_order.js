@@ -1,0 +1,66 @@
+const fs = require('fs');
+const path = require('path');
+
+// students.json 파일 로드
+const studentsPath = path.join(__dirname, 'assets', 'data', 'students.json');
+let studentsData = JSON.parse(fs.readFileSync(studentsPath, 'utf8'));
+
+console.log(`시작 학생 수: ${studentsData.length}명`);
+
+// 지정된 순서의 토킹스타 학생들만 유지 (49명)
+const orderedNames = [
+    "옥혜리", "한아란", "고이담", "김하준", "김예림", "오하린", "이로이",
+    "사공윤", "이지온", "윤가온", "윤민서", "노찬솔", "정우영", "이민서", "하정원",
+    "정세빈", "송현승", "오주안", "김연서", "김초원", "조윤설", "정호원", "박수현",
+    "정지호", "신연두", "최지웅", "오유빈", "옥은성", "최하윤", "추연서", "하주원",
+    "박지환", "이서준", "이규연", "박시완", "최예준", "정현우", "송현준", "조예린",
+    "성보민", "양예준", "조아름", "이재성", "이우재", "최서윤", "박은찬", "김유나",
+    "문지유", "최현규"
+];
+
+// 학원별로 분리
+let talkingstarStudents = studentsData.filter(student => student.Academy === 'Talkingstar');
+let otherStudents = studentsData.filter(student => student.Academy !== 'Talkingstar');
+
+console.log(`기존 Talkingstar 학생: ${talkingstarStudents.length}명`);
+console.log(`다른 학원 학생: ${otherStudents.length}명`);
+
+// 지정된 순서대로만 토킹스타 학생 선택
+let finalTalkingstar = [];
+
+orderedNames.forEach((name, index) => {
+    const student = talkingstarStudents.find(s => s.student_name === name);
+
+    if (student) {
+        const newId = `talk${(index + 1).toString().padStart(3, '0')}`;
+        const newKeynumber = `a${(index + 1).toString().padStart(3, '0')}`;
+
+        console.log(`${student.student_name}: ${student.id} -> ${newId}`);
+
+        student.id = newId;
+        student.Keynumber = newKeynumber;
+        student.password = newId;
+        student.index = index + 1;
+
+        finalTalkingstar.push(student);
+    } else {
+        console.log(`⚠️  "${name}" 학생을 찾을 수 없습니다.`);
+    }
+});
+
+// 다른 학원 학생들의 index 재조정
+otherStudents.forEach((student, index) => {
+    student.index = finalTalkingstar.length + index + 1;
+});
+
+// 전체 데이터 재구성 (토킹스타 49명 + 학원 1-9 900명)
+const finalData = [...finalTalkingstar, ...otherStudents];
+
+// 파일에 저장
+fs.writeFileSync(studentsPath, JSON.stringify(finalData, null, 2), 'utf8');
+
+console.log('\n최종 정리 완료!');
+console.log(`토킹스타 학생: ${finalTalkingstar.length}명 (talk001~talk${finalTalkingstar.length.toString().padStart(3, '0')})`);
+console.log(`학원 1-9 학생: ${otherStudents.length}명`);
+console.log(`총 학생 수: ${finalData.length}명`);
+console.log('파일 저장 완료:', studentsPath);
